@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facility Hub</title>
+<style>
+/* ══ Design Tokens ══════════════════════════════════════════ */
+:root{
+  --brand:#0f172a;--brand-2:#1e293b;--brand-3:#334155;
+  --accent:#e63946;--accent-h:#c82333;
+  --indigo:#6366f1;--indigo-bg:#eef2ff;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-border:#86efac;--green-light:#dcfce7;--green-dark:#15803d;--green-text:#4b7a5c;
+  --amber:#d97706;--amber-bg:#fffbeb;--amber-border:#fcd34d;
+  --blue:#2563eb;--blue-bg:#eff6ff;--blue-border:#93c5fd;
+  --red:#dc2626;--red-bg:#fef2f2;--red-border:#fca5a5;
+  --sky:#0ea5e9;
+  --g50:#f8fafc;--g100:#f1f5f9;--g200:#e2e8f0;
+  --g300:#cbd5e1;--g400:#94a3b8;--g500:#64748b;
+  --g600:#475569;--g700:#334155;--g800:#1e293b;--g900:#0f172a;
+  --r-xs:5px;--r-sm:7px;--r:10px;--r-lg:14px;--r-xl:20px;
+  --sh-xs:0 1px 2px rgba(0,0,0,0.05);
+  --sh-sm:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.06);
+  --sh:0 4px 6px -1px rgba(0,0,0,0.07),0 2px 4px -2px rgba(0,0,0,0.07);
+  --sh-lg:0 10px 15px -3px rgba(0,0,0,0.08),0 4px 6px -4px rgba(0,0,0,0.06);
+  --sh-xl:0 20px 25px -5px rgba(0,0,0,0.08),0 8px 10px -6px rgba(0,0,0,0.05);
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+
+/* ══ Reset & Base ════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--g50);min-height:100vh;color:var(--g800);-webkit-font-smoothing:antialiased;line-height:1.5}
+
+/* ══ Header ══════════════════════════════════════════════════ */
+.hdr{background:var(--brand);color:#fff;padding:0 20px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,0.25)}
+.hdr-logo{display:flex;align-items:center;gap:11px}
+.hdr-ic{width:33px;height:33px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;box-shadow:0 2px 6px rgba(230,57,70,0.45)}
+.hdr-nav{display:flex;gap:4px;align-items:center}
+.hdr-btn{padding:6px 13px;border:none;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.72);transition:all 0.15s;font-family:var(--font)}
+.hdr-btn:hover{background:rgba(255,255,255,0.15);color:#fff}
+.hdr-btn.active{background:var(--accent);color:#fff}
+
+/* ══ Page ════════════════════════════════════════════════════ */
+.page{max-width:960px;margin:0 auto;padding:24px 16px}
+
+/* ══ Card ════════════════════════════════════════════════════ */
+.card{background:#fff;border-radius:var(--r-lg);padding:24px;border:1px solid var(--g200);margin-bottom:16px;box-shadow:var(--sh-sm)}
+
+/* ══ Forms ═══════════════════════════════════════════════════ */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-size:12px;font-weight:600;color:var(--g600);margin-bottom:5px;letter-spacing:0.02em}
+input,select,textarea{width:100%;padding:9px 12px;border:1.5px solid var(--g200);border-radius:8px;font-size:13px;outline:none;font-family:inherit;background:#fff;color:var(--g800);transition:border-color 0.15s,box-shadow 0.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(99,102,241,0.1)}
+textarea{resize:vertical;line-height:1.6}
+.err{color:#ef4444;font-size:11px;margin-top:3px;font-weight:500}
+
+/* ══ Category & Priority ═════════════════════════════════════ */
+.cat-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cat-pill{padding:7px 16px;border-radius:50px;border:2px solid var(--g200);background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:var(--g500);transition:all 0.15s}
+.cat-pill:hover{border-color:var(--g300);background:var(--g50)}
+.cat-pill.sel{border-color:var(--accent);background:#fef2f2;color:var(--accent)}
+.pri-btns{display:flex;gap:5px}
+.pri-btn{flex:1;padding:8px 4px;border-radius:8px;border:2px solid var(--g200);background:#fff;font-size:11px;font-weight:700;cursor:pointer;color:var(--g400);transition:all 0.15s;font-family:inherit}
+.submit-btn{width:100%;padding:13px;margin-top:18px;border:none;border-radius:9px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.15s;letter-spacing:0.02em;box-shadow:0 2px 6px rgba(230,57,70,0.3)}
+.submit-btn:hover:not(:disabled){background:var(--accent-h);box-shadow:0 4px 10px rgba(230,57,70,0.35)}
+.submit-btn:disabled{opacity:0.5;cursor:not-allowed;box-shadow:none}
+
+/* ══ Login ═══════════════════════════════════════════════════ */
+.login-wrap{max-width:420px;margin:40px auto}
+.role-card{background:#fff;border-radius:var(--r-lg);padding:15px 16px;display:flex;align-items:center;gap:13px;margin-bottom:10px;cursor:pointer;border:2px solid var(--g200);transition:all 0.18s;box-shadow:var(--sh-xs)}
+.role-card:hover{border-color:var(--g300);box-shadow:var(--sh-sm);transform:translateY(-1px)}
+.role-card.sel{border-color:var(--rc)}
+.avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0}
+.pin-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;z-index:999}
+.pin-box{background:#fff;border-radius:var(--r-xl);padding:28px 24px;width:310px;text-align:center;box-shadow:var(--sh-xl)}
+.pin-dots{display:flex;gap:12px;justify-content:center;margin:16px 0}
+.pin-dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--g300);transition:all 0.15s}
+.pin-dot.on{background:var(--brand);border-color:var(--brand);transform:scale(1.1)}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pin-key{padding:14px;border:1.5px solid var(--g200);border-radius:10px;background:#fff;font-size:17px;font-weight:700;cursor:pointer;color:var(--g800);transition:all 0.12s;font-family:inherit}
+.pin-key:hover{background:var(--g50);border-color:var(--g300)}
+.pin-key:active{background:var(--g100);transform:scale(0.95)}
+
+/* ══ Admin Shell ══════════════════════════════════════════════ */
+.dash{display:flex;min-height:calc(100vh - 54px)}
+.sidebar{width:210px;background:#fff;border-right:1px solid var(--g100);padding:6px 0;flex-shrink:0;box-shadow:1px 0 0 var(--g100)}
+.si{display:flex;align-items:center;gap:10px;padding:9px 14px;margin:2px 8px;cursor:pointer;font-size:13px;color:var(--g500);border-radius:9px;transition:all 0.14s}
+.si:hover{background:var(--g50);color:var(--g700)}
+.si.on{color:#2563eb;background:var(--indigo-bg);font-weight:600}
+.dmain{flex:1;padding:20px;background:var(--g50);overflow-y:auto}
+
+/* ══ Stats ═══════════════════════════════════════════════════ */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#fff;border-radius:var(--r);padding:13px 14px;border:1px solid var(--g100);border-top:3px solid var(--g200);box-shadow:var(--sh-xs);cursor:pointer;transition:all 0.15s}
+.stat:hover{box-shadow:var(--sh-sm);transform:translateY(-1px)}
+.stat-l{font-size:9px;color:var(--g400);font-weight:700;letter-spacing:0.5px;text-transform:uppercase}
+.stat-v{font-size:24px;font-weight:800;margin-top:3px;line-height:1}
+.stat-s{font-size:10px;color:var(--g400);margin-top:3px}
+.bdg{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;line-height:1.5}
+
+/* ══ Complaint List ═══════════════════════════════════════════ */
+.lst{background:#fff;border-radius:var(--r-lg);border:1px solid var(--g100);overflow:hidden;box-shadow:var(--sh-sm)}
+.lrow{padding:13px 16px;border-bottom:1px solid var(--g50);display:flex;align-items:center;gap:10px;cursor:pointer;transition:background 0.1s}
+.lrow:hover{background:var(--g50)}
+.lrow:last-child{border-bottom:none}
+.empty{padding:40px;text-align:center;color:var(--g400);font-size:13px}
+
+/* ══ Spinner ══════════════════════════════════════════════════ */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--g200);border-top-color:var(--accent);border-radius:50%;animation:sp 0.6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ══ Filter bar ═══════════════════════════════════════════════ */
+.fbar{background:#fff;border-radius:var(--r);padding:10px 14px;margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;border:1px solid var(--g100);box-shadow:var(--sh-xs)}
+.fbar input,.fbar select{flex:1;min-width:130px;padding:7px 10px;border-radius:7px;border:1.5px solid var(--g200);font-size:12px;outline:none;background:#fff;font-family:inherit;transition:border-color 0.15s}
+.fbar input:focus,.fbar select:focus{border-color:var(--indigo)}
+
+/* ══ Status buttons ═══════════════════════════════════════════ */
+.stbtns{display:flex;gap:6px;flex-wrap:wrap}
+.stbtn{padding:6px 13px;border:none;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;transition:all 0.15s}
+.stbtn:hover{filter:brightness(0.92)}
+
+/* ══ Toast ════════════════════════════════════════════════════ */
+.toast-c{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--brand-2);color:#fff;padding:11px 15px;border-radius:10px;font-size:12px;max-width:280px;border-left:3px solid var(--indigo);cursor:pointer;box-shadow:var(--sh-lg);animation:toastIn 0.2s ease;pointer-events:all}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+
+/* ══ Detail / Layout ══════════════════════════════════════════ */
+.two-col{display:grid;grid-template-columns:1fr 280px;gap:14px}
+.mini-card{background:#fff;border-radius:var(--r);padding:16px;border:1px solid var(--g100);margin-bottom:12px;box-shadow:var(--sh-xs)}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.bar-track{flex:1;height:7px;background:var(--g100);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px}
+.star{background:none;border:none;cursor:pointer;font-size:20px;padding:0 1px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.df{background:var(--g50);border-radius:8px;padding:10px 12px;border:1px solid var(--g100)}
+.df-l{font-size:10px;color:var(--g400);font-weight:700;text-transform:uppercase;letter-spacing:0.3px}
+.df-v{font-size:13px;font-weight:600;color:var(--g800);margin-top:2px}
+
+/* ══ Section headings ═════════════════════════════════════════ */
+.sec-title{font-size:16px;font-weight:800;color:var(--g900);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.sec-sub{font-size:12px;color:var(--g400);margin-bottom:20px}
+
+/* ══ Responsive ═══════════════════════════════════════════════ */
+@media(max-width:640px){
+  .form-grid{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .sidebar{display:none}
+  .two-col{grid-template-columns:1fr}
+  .page{padding:16px 12px}
+  .hdr-btn span{display:none}
+}
+</style>
+</head>
+<body>
+<div class="toast-c" id="toastC"></div>
+<div class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-ic">FH</div>
+    <div>
+      <div style="font-weight:800;font-size:14px;letter-spacing:-0.2px">Facility Hub</div>
+      <div style="font-size:10px;opacity:0.5;letter-spacing:0.02em">Dream11 Operations</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <!-- Sync indicator (only visible when GAS_URL is configured) -->
+    <div id="syncBadge" style="display:none;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
+      <div id="syncDot" style="width:7px;height:7px;border-radius:50%;background:#475569;transition:background 0.3s" title="Cloud sync status"></div>
+      <span id="syncLbl" style="font-size:10px;font-weight:600;min-width:32px;transition:color 0.3s"></span>
+      <button onclick="gasRefresh(function(){reloadCurrentView();})" style="border:none;background:none;cursor:pointer;font-size:13px;color:rgba(255,255,255,0.4);padding:0;line-height:1;margin-left:1px" title="Refresh from cloud">↻</button>
+    </div>
+    <div class="hdr-nav" id="nav">
+      <button class="hdr-btn active" onclick="go('form')">📋 Submit</button>
+      <button class="hdr-btn" onclick="go('mytickets')">🎫 My Tickets</button>
+      <button class="hdr-btn" onclick="go('login')">🔐 Admin</button>
+    </div>
+  </div>
+</div>
+<div id="root"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// ██  GOOGLE SHEETS SYNC  ← paste your GAS URL below
+// ═══════════════════════════════════════════════════════
+var GAS_URL = "https://script.google.com/a/macros/dream11.com/s/AKfycbyN7099ciukg5qukL5MDy36fOHhOjeJT8sY9kOdyHe74TPP-umlf5t2bkFLsUAsdBFm/exec";
+
+// Auto-detect whether the URL has been configured
+var GAS_READY = GAS_URL && GAS_URL.indexOf("script.google.com") > -1;
+
+// Post a payload to GAS in background; optional success callback
+function gasPost(payload, onSuccess) {
+  if (!GAS_READY) return;
+  setSyncDot("syncing");
+  fetch(GAS_URL, {
+    method: "POST",
+    mode: "no-cors",
+    body: JSON.stringify(payload)
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(r){
+    if (r.ok) {
+      setSyncDot("ok");
+      if (onSuccess) onSuccess(r);
+    } else {
+      setSyncDot("error", r.error || "GAS returned error");
+    }
+  })
+  .catch(function(err){ setSyncDot("error", err.message); });
+}
+
+// Fetch latest data from GAS and populate localStorage; call onDone when ready
+function gasRefresh(onDone) {
+  if (!GAS_READY) { if (onDone) onDone(); return; }
+  setSyncDot("syncing");
+  fetch(GAS_URL + "?action=load", { cache: "no-cache" })
+  .then(function(r){ return r.json(); })
+  .then(function(r){
+    if (r.ok && r.data) {
+      var d = r.data;
+      if (Array.isArray(d.complaints) && d.complaints.length > 0)
+        lsSet(LS_COMPLAINTS, d.complaints);
+      if (Array.isArray(d.members) && d.members.length > 0) {
+        lsSet(LS_MEMBERS, d.members);
+        TEAM_MEMBERS = d.members;
+      }
+      if (d.phones && typeof d.phones === "object")
+        lsSet(LS_PHONES, d.phones);
+      if (d.counter !== undefined)
+        lsSet(LS_COUNTER, d.counter);
+    }
+    setSyncDot("ok");
+    if (onDone) onDone();
+  })
+  .catch(function(){
+    setSyncDot("error");
+    if (onDone) onDone(); // fall back to localStorage
+  });
+}
+
+// Update the tiny sync indicator in the header
+function setSyncDot(state, msg) {
+  var dot = document.getElementById("syncDot");
+  var lbl = document.getElementById("syncLbl");
+  if (!dot) return;
+  var colors = { syncing:"#f59e0b", ok:"#22c55e", error:"#ef4444", idle:"#475569" };
+  var labels = { syncing:"Syncing…", ok:"Synced", error:"Offline", idle:"" };
+  dot.style.background = colors[state] || colors.idle;
+  if (msg) dot.title = msg;
+  if (lbl) {
+    lbl.textContent = labels[state] || "";
+    lbl.style.color = colors[state];
+  }
+  if (state === "ok") setTimeout(function(){ setSyncDot("idle"); }, 3000);
+}
+
+// Re-render the current view after a background refresh
+function reloadCurrentView() {
+  TEAM_MEMBERS = getStoredMembers();
+  if (V === "admin" || V === "detail") {
+    complaints = getStoredComplaints();
+    draw();
+  } else {
+    draw();
+  }
+  toast("🔄 Refreshed", "Data updated from Google Sheets.", "#6366f1");
+}
+
+// ═══════════════════════════════════════════════════════
+// ██  LOCAL STORAGE BACKEND
+// ═══════════════════════════════════════════════════════
+var LS_COMPLAINTS = 'fh_complaints_v1';
+var LS_MEMBERS    = 'fh_members_v1';
+var LS_PHONES     = 'fh_phones_v1';
+var LS_COUNTER    = 'fh_counter_v1';
+var SS_USER       = 'fh_session_user';
+
+function lsGet(key, def) {
+  try { var v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : def; }
+  catch(e) { return def; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+}
+
+function getStoredComplaints() { return lsGet(LS_COMPLAINTS, []); }
+function saveStoredComplaints(arr) { lsSet(LS_COMPLAINTS, arr); }
+
+function getStoredMembers() {
+  return lsGet(LS_MEMBERS, ["Ramesh Kumar","Suresh Patil","Priya Sharma","IT Support"]);
+}
+function saveStoredMembers(arr) { lsSet(LS_MEMBERS, arr); }
+
+function getStoredPhones() { return lsGet(LS_PHONES, {}); }
+function saveStoredPhones(obj) { lsSet(LS_PHONES, obj); }
+function getPhone(name) { var p = getStoredPhones(); return p[name] || ""; }
+function setPhone(name, num) {
+  var p = getStoredPhones();
+  if (num) p[name] = num.replace(/\D/g,""); else delete p[name];
+  saveStoredPhones(p);
+  gasPost({ action: "saveMembers", members: getStoredMembers(), phones: p });
+}
+
+function nextId() {
+  var n = (lsGet(LS_COUNTER, 0) || 0) + 1;
+  lsSet(LS_COUNTER, n);
+  gasPost({ action: "setCounter", counter: n });
+  return 'FH-' + (n < 10 ? '00' : n < 100 ? '0' : '') + n;
+}
+
+function nowStr() {
+  var d = new Date();
+  var dd = d.getDate(), mm = d.getMonth()+1, yy = d.getFullYear();
+  var hh = d.getHours(), mi = d.getMinutes();
+  return (dd<10?'0'+dd:dd)+'/'+(mm<10?'0'+mm:mm)+'/'+yy+' '+(hh<10?'0'+hh:hh)+':'+(mi<10?'0'+mi:mi);
+}
+
+// Session user (persists across page load)
+function getSessionUser() {
+  try { return sessionStorage.getItem(SS_USER) || ''; } catch(e) { return ''; }
+}
+function setSessionUser(v) {
+  try { sessionStorage.setItem(SS_USER, v); } catch(e) {}
+}
+
+// ── google.script.run mock ──────────────────────────
+var google = {
+  script: {
+    run: (function() {
+      function makeRunner() {
+        return {
+          _s: null, _f: null,
+          withSuccessHandler: function(fn) { this._s = fn; return this; },
+          withFailureHandler: function(fn) { this._f = fn; return this; },
+
+          submitComplaint: function(fd) {
+            var s = this._s, f = this._f;
+            setTimeout(function() {
+              try {
+                var all = getStoredComplaints();
+                var id = nextId();
+                var c = {
+                  ID: id,
+                  Name: fd.name,
+                  Contact: fd.contact,
+                  Floor: fd.location,
+                  Location: fd.location,
+                  Category: fd.category,
+                  Priority: fd.priority,
+                  Description: fd.description,
+                  Status: 'Open',
+                  'Photo URL': fd.photo || '',
+                  'After Photo URL': '',
+                  'Submitted At': nowStr(),
+                  'Submitted By': fd.contact,
+                  'Responded At': '',
+                  'Completed At': '',
+                  'Last Updated': nowStr(),
+                  'Team Remarks': '',
+                  'Escalation Level': 0,
+                  'Assigned To': '',
+                  Rating: 0
+                };
+                all.unshift(c);
+                saveStoredComplaints(all);
+                setSessionUser(fd.contact);
+                // GAS: upsert complaint (photo sent as _photoData for Drive upload)
+                var gasC = Object.assign({}, c);
+                if (fd.photo) { gasC['_photoData'] = fd.photo; gasC['Photo URL'] = ''; }
+                gasPost({ action: "upsertComplaint", complaint: gasC }, function(r) {
+                  // Update Photo URL with Drive URL returned by GAS
+                  if (r.complaint && r.complaint['Photo URL']) {
+                    var all2 = getStoredComplaints();
+                    for (var i = 0; i < all2.length; i++) {
+                      if (all2[i].ID === id) { all2[i]['Photo URL'] = r.complaint['Photo URL']; break; }
+                    }
+                    lsSet(LS_COMPLAINTS, all2);
+                  }
+                });
+                if (s) s({ success: true, id: id });
+              } catch(e) { if (f) f(e); }
+            }, 700);
+          },
+
+          getMyComplaints: function() {
+            var s = this._s, f = this._f;
+            setTimeout(function() {
+              try {
+                var user = getSessionUser();
+                var all = getStoredComplaints();
+                var mine = user
+                  ? all.filter(function(c) { return c.Contact === user || c['Submitted By'] === user; })
+                  : [];
+                if (s) s({ success: true, data: mine, user: user || 'Guest' });
+              } catch(e) { if (f) f(e); }
+            }, 400);
+          },
+
+          getComplaints: function() {
+            var s = this._s, f = this._f;
+            setTimeout(function() {
+              try {
+                var all = getStoredComplaints();
+                if (s) s({ success: true, data: all });
+              } catch(e) { if (f) f(e); }
+            }, 400);
+          },
+
+          updateStatus: function(id, status) {
+            var s = this._s, f = this._f;
+            setTimeout(function() {
+              try {
+                var all = getStoredComplaints();
+                var changed = null;
+                for (var i = 0; i < all.length; i++) {
+                  if (all[i].ID === id) {
+                    all[i].Status = status;
+                    all[i]['Last Updated'] = nowStr();
+                    if ((status === 'In Progress') && !all[i]['Responded At'])
+                      all[i]['Responded At'] = nowStr();
+                    if (status === 'Completed' || status === 'Closed')
+                      all[i]['Completed At'] = nowStr();
+                    changed = all[i];
+                    break;
+                  }
+                }
+                saveStoredComplaints(all);
+                if (changed) gasPost({ action: "upsertComplaint", complaint: changed });
+                if (s) s({ success: true });
+              } catch(e) { if (f) f(e); }
+            }, 450);
+          },
+
+          assignComplaint: function(id, name) {
+            var s = this._s, f = this._f;
+            setTimeout(function() {
+              try {
+                var all = getStoredComplaints();
+                var changed = null;
+                for (var i = 0; i < all.length; i++) {
+                  if (all[i].ID === id) {
+                    all[i]['Assigned To'] = name;
+                    if (all[i].Status === 'Open') {
+                      all[i].Status = 'In Progress';
+                      if (!all[i]['Responded At']) all[i]['Responded At'] = nowStr();
+                    }
+                    all[i]['Last Updated'] = nowStr();
+                    changed = all[i];
+                    break;
+                  }
+                }
+                saveStoredComplaints(all);
+                if (changed) gasPost({ action: "upsertComplaint", complaint: changed });
+                if (s) s({ success: true });
+              } catch(e) { if (f) f(e); }
+            }, 450);
+          },
+
+          saveRating: function(id, val) {
+            var s = this._s, f = this._f;
+            setTimeout(function() {
+              try {
+                var all = getStoredComplaints();
+                var changed = null;
+                for (var i = 0; i < all.length; i++) {
+                  if (all[i].ID === id) { all[i].Rating = val; changed = all[i]; break; }
+                }
+                saveStoredComplaints(all);
+                if (changed) gasPost({ action: "upsertComplaint", complaint: changed });
+                if (s) s({ success: true });
+              } catch(e) { if (f) f(e); }
+            }, 300);
+          },
+
+          saveTeamMembers: function(members) {
+            var s = this._s, f = this._f;
+            setTimeout(function() {
+              try {
+                saveStoredMembers(members);
+                gasPost({ action: "saveMembers", members: members, phones: getStoredPhones() });
+                if (s) s({ success: true });
+              } catch(e) { if (f) f(e); }
+            }, 300);
+          },
+
+          completeTask: function(id, notes, photo) {
+            var s = this._s, f = this._f;
+            setTimeout(function() {
+              try {
+                var all = getStoredComplaints();
+                var changed = null;
+                for (var i = 0; i < all.length; i++) {
+                  if (all[i].ID === id) {
+                    all[i].Status = 'Completed';
+                    all[i]['Team Remarks'] = notes;
+                    all[i]['After Photo URL'] = photo || '';
+                    all[i]['Completed At'] = nowStr();
+                    all[i]['Responded At'] = all[i]['Responded At'] || nowStr();
+                    all[i]['Last Updated'] = nowStr();
+                    changed = all[i];
+                    break;
+                  }
+                }
+                saveStoredComplaints(all);
+                // GAS: upsert with after-photo for Drive upload
+                if (changed) {
+                  var gasC = Object.assign({}, changed);
+                  if (photo) { gasC['_afterPhotoData'] = photo; gasC['After Photo URL'] = ''; }
+                  gasPost({ action: "upsertComplaint", complaint: gasC }, function(r) {
+                    if (r.complaint && r.complaint['After Photo URL']) {
+                      var all2 = getStoredComplaints();
+                      for (var i = 0; i < all2.length; i++) {
+                        if (all2[i].ID === id) { all2[i]['After Photo URL'] = r.complaint['After Photo URL']; break; }
+                      }
+                      lsSet(LS_COMPLAINTS, all2);
+                    }
+                  });
+                }
+                if (s) s({ success: true });
+              } catch(e) { if (f) f(e); }
+            }, 500);
+          }
+        };
+      }
+      // Return a proxy that creates a fresh runner per chain
+      return {
+        withSuccessHandler: function(fn) { return makeRunner().withSuccessHandler(fn); },
+        withFailureHandler: function(fn) { return makeRunner().withFailureHandler(fn); },
+        submitComplaint:  function(fd)    { makeRunner().submitComplaint(fd); },
+        getMyComplaints:  function()      { makeRunner().getMyComplaints(); },
+        getComplaints:    function()      { makeRunner().getComplaints(); },
+        updateStatus:     function(i,s)   { makeRunner().updateStatus(i,s); },
+        assignComplaint:  function(i,n)   { makeRunner().assignComplaint(i,n); },
+        saveRating:       function(i,v)   { makeRunner().saveRating(i,v); },
+        saveTeamMembers:  function(m)     { makeRunner().saveTeamMembers(m); },
+        completeTask:     function(i,n,p) { makeRunner().completeTask(i,n,p); }
+      };
+    })()
+  }
+};
+
+// ── Team Members ────────────────────────────────────
+var TEAM_MEMBERS = getStoredMembers();
+
+function loadTeamMembers(cb) {
+  TEAM_MEMBERS = getStoredMembers();
+  if (cb) cb();
+}
+
+// ── WhatsApp Notification ────────────────────────────
+// Canonical app URL — always use this for shareable task links (never the ephemeral googleusercontent.com URL)
+var APP_CANONICAL_URL = "https://script.google.com/a/macros/dream11.com/s/AKfycbzKfhzhnn7S5aRVVwadhIPsi9-3ikhprhai2aXzwucdsmCwWI0bEq_yVEOl0eSflZOy/exec";
+
+function getAppBaseUrl() {
+  // Return canonical URL if available, else fall back to current page URL
+  return APP_CANONICAL_URL || window.location.href.split("?")[0].split("#")[0];
+}
+
+function sendWhatsApp(complaintId, assigneeName) {
+  var phone = getPhone(assigneeName);
+  var c = null;
+  for (var i = 0; i < complaints.length; i++) { if (complaints[i].ID === complaintId) { c = complaints[i]; break; } }
+  if (!c) { alert("Complaint not found."); return; }
+  if (!phone) {
+    alert("No WhatsApp number saved for " + assigneeName + ".\nPlease add their number in Settings → Team Members.");
+    return;
+  }
+  var num = phone.replace(/\D/g, "");
+  if (num.length === 10) num = "91" + num;
+  var photoNote = c["Photo URL"] ? "📎 *Issue photo attached — forward this message with the photo*\n" : "";
+  var msg =
+    "🔔 *New Task Assigned — Facility Hub*\n\n" +
+    "🆔 Task ID: *" + c.ID + "* ← (save this!)\n" +
+    "📍 Floor: " + (c.Floor || c.Location || "—") + "\n" +
+    "🔧 Category: " + c.Category + "\n" +
+    "⚡ Priority: *" + c.Priority + "*\n" +
+    "📝 Issue: " + (c.Description || "—") + "\n\n" +
+    photoNote +
+    "👷 Assigned to: *" + assigneeName + "*\n" +
+    "🕐 Submitted: " + c["Submitted At"] + "\n\n" +
+    "📱 *To complete this task on your phone:*\n" +
+    "1️⃣ Open: " + APP_CANONICAL_URL + "\n" +
+    "2️⃣ Tap the green *'Got assigned a task?'* button\n" +
+    "3️⃣ Enter Task ID: *" + c.ID + "*\n" +
+    "4️⃣ Fill in your resolution + upload after photo\n" +
+    "5️⃣ Send the completion report to admin\n\n" +
+    "— Dream11 Facility Hub";
+  var waUrl = "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
+  window.open(waUrl, "_blank");
+  // If there's a before photo (base64), show a reminder to manually forward it
+  if (c["Photo URL"] && c["Photo URL"].indexOf("data:") === 0) {
+    setTimeout(function() {
+      toast("📎 Forward photo", "Manually attach the before photo to WhatsApp after sending the message.", "#f59e0b");
+    }, 800);
+  }
+}
+
+function notifyRequester(complaintId) {
+  var c = null;
+  for (var i = 0; i < complaints.length; i++) { if (complaints[i].ID === complaintId) { c = complaints[i]; break; } }
+  if (!c) return;
+  var contact = c.Contact || "";
+  var num = contact.replace(/\D/g, "");
+  if (num.length < 10) {
+    alert("The requester's contact (" + contact + ") doesn't appear to be a mobile number.\nCannot send WhatsApp notification.");
+    return;
+  }
+  if (num.length === 10) num = "91" + num;
+  var msg =
+    "✅ *Your complaint has been resolved — Facility Hub*\n\n" +
+    "🆔 ID: *" + c.ID + "*\n" +
+    "📍 Floor: " + (c.Floor || c.Location || "—") + "\n" +
+    "🔧 Category: " + c.Category + "\n" +
+    "📝 Issue: " + (c.Description || "—") + "\n\n" +
+    "🏁 Resolved on: " + (c["Completed At"] || nowStr()) + "\n" +
+    "👷 Resolved by: " + (c["Assigned To"] || "Facility Team") + "\n" +
+    (c["Team Remarks"] ? "📋 Resolution: " + c["Team Remarks"] + "\n\n" : "\n") +
+    "Please rate your experience by opening the app → My Tickets.\n\n" +
+    "— Dream11 Facility Hub";
+  var waUrl = "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
+  window.open(waUrl, "_blank");
+}
+
+// ── Worker Task View (opened via ?task=ID link) ───────
+var currentTaskId = "";
+var taskCompletionPhoto = "";
+var currentTaskData = null;   // decoded complaint object for cross-device links
+
+function drawTaskView() {
+  var all = getStoredComplaints();
+  var c = null;
+  for (var i = 0; i < all.length; i++) { if (all[i].ID === currentTaskId) { c = all[i]; break; } }
+  // Cross-device fallback: use data encoded in the URL
+  var crossDevice = false;
+  if (!c && currentTaskData) { c = currentTaskData; crossDevice = true; }
+
+  var hdr = '<div style="background:var(--brand);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;margin-bottom:0;box-shadow:0 2px 8px rgba(0,0,0,0.2)">' +
+    '<div style="width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;box-shadow:0 2px 6px rgba(230,57,70,0.4)">FH</div>' +
+    '<div><div style="font-weight:800;font-size:13px;letter-spacing:-0.1px">Facility Hub</div><div style="font-size:10px;opacity:0.55;letter-spacing:0.03em">Task Completion · Dream11</div></div>' +
+  '</div>';
+
+  if (!c) {
+    return hdr + '<div style="max-width:480px;margin:40px auto;padding:0 16px;text-align:center">' +
+      '<div style="font-size:48px;margin-bottom:12px">🔍</div>' +
+      '<div style="font-size:16px;font-weight:700;color:var(--g800);margin-bottom:8px">Task Not Found</div>' +
+      '<div style="color:var(--g400);font-size:13px">Please ask admin to re-send the WhatsApp task link.</div>' +
+    '</div>';
+  }
+
+  if (c.Status === "Completed" || c.Status === "Closed") {
+    return hdr + '<div style="max-width:480px;margin:40px auto;padding:0 16px;text-align:center">' +
+      '<div style="font-size:56px;margin-bottom:12px">✅</div>' +
+      '<div style="font-size:18px;font-weight:800;color:var(--green-dark);margin-bottom:6px">Already Resolved</div>' +
+      '<div style="color:var(--g500);font-size:13px">Complaint ' + c.ID + ' has already been completed.</div>' +
+    '</div>';
+  }
+
+  return hdr +
+    '<div style="max-width:480px;margin:0 auto;padding:16px">' +
+    // Complaint summary card
+    '<div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;border:1px solid var(--g200);box-shadow:var(--sh-sm)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">' +
+        '<div>' +
+          '<div style="font-size:16px;font-weight:800;color:var(--g900);letter-spacing:-0.2px">'+c.ID+'</div>' +
+          '<div style="font-size:11px;color:var(--g400);margin-top:2px">'+c["Submitted At"]+'</div>' +
+        '</div>' +
+        '<span class="bdg" style="background:'+(PC[c.Priority]||"#888")+'18;color:'+(PC[c.Priority]||"#888")+'">'+c.Priority+'</span>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">' +
+        [["📍","Floor",c.Floor||c.Location],["🔧","Category",c.Category],["👤","Raised by",c.Name],["👷","Assigned to",c["Assigned To"]||"You"]].map(function(f){
+          return '<div style="background:var(--g50);border-radius:8px;padding:8px 10px;border:1px solid var(--g100)">' +
+            '<div style="font-size:9px;color:var(--g400);font-weight:700;text-transform:uppercase;letter-spacing:0.3px">'+f[0]+' '+f[1]+'</div>' +
+            '<div style="font-size:12px;font-weight:700;color:var(--g800);margin-top:2px">'+esc(String(f[2]||"—"))+'</div>' +
+          '</div>';
+        }).join("") +
+      '</div>' +
+      '<div style="background:var(--amber-bg);border-radius:8px;padding:10px 12px;border-left:3px solid var(--amber)">' +
+        '<div style="font-size:10px;color:var(--amber);font-weight:700;margin-bottom:3px;letter-spacing:0.3px">ISSUE DESCRIPTION</div>' +
+        '<div style="font-size:13px;color:var(--g700);line-height:1.5">'+esc(c.Description||"—")+'</div>' +
+      '</div>' +
+      (c["Photo URL"] ? '<div style="margin-top:12px"><div style="font-size:10px;color:var(--g400);font-weight:700;margin-bottom:5px;letter-spacing:0.3px">📷 BEFORE PHOTO</div><img src="'+c["Photo URL"]+'" style="width:100%;border-radius:8px;max-height:200px;object-fit:cover;border:1px solid var(--g200)"></div>' : '') +
+    '</div>' +
+    // Completion form
+    '<div style="background:var(--green-bg);border-radius:12px;padding:18px;border:2px solid var(--green-border)">' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">' +
+        '<div style="width:30px;height:30px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;border:1px solid var(--green-border)">✅</div>' +
+        '<div>' +
+          '<div style="font-size:15px;font-weight:800;color:var(--green-dark);letter-spacing:-0.1px">Mark as Completed</div>' +
+          '<div style="font-size:11px;color:var(--green-text)">Both fields are required to close this task.</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="height:1px;background:var(--green-border);margin:12px 0"></div>' +
+      '<div style="margin-bottom:14px">' +
+        '<label style="font-size:12px;font-weight:700;color:var(--g700);margin-bottom:6px;display:block">📝 Resolution Summary <span style="color:var(--accent);font-size:11px">★ Required</span></label>' +
+        '<textarea id="taskNotes" rows="4" placeholder="What exactly did you do to fix it? Be specific…" ' +
+          'style="width:100%;padding:11px;border:1.5px solid var(--green-border);border-radius:8px;font-size:14px;font-family:inherit;outline:none;resize:vertical;line-height:1.5;transition:border-color 0.15s"></textarea>' +
+        '<div class="err" id="taskNotesErr"></div>' +
+      '</div>' +
+      '<div style="margin-bottom:18px">' +
+        '<label style="font-size:12px;font-weight:700;color:var(--g700);margin-bottom:6px;display:block">📷 After Photo — Proof <span style="color:var(--accent);font-size:11px">★ Required</span></label>' +
+        '<div onclick="document.getElementById(\'taskAfterPi\').click()" id="taskAfterBox" ' +
+          'style="border:2px dashed var(--green-border);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;background:#fff;transition:all 0.2s" ' +
+          'onmouseover="this.style.background=\'var(--green-bg)\'" onmouseout="this.style.background=\'#fff\'">' +
+          '<div id="taskAfterPrev">' +
+            '<div style="font-size:36px;margin-bottom:6px">📸</div>' +
+            '<div style="font-size:13px;color:var(--green-text);font-weight:600">Tap to take photo</div>' +
+            '<div style="font-size:11px;color:var(--g400);margin-top:3px">Camera will open automatically</div>' +
+          '</div>' +
+        '</div>' +
+        '<input type="file" id="taskAfterPi" accept="image/*" capture="environment" style="display:none" onchange="handleTaskPhoto(this)">' +
+        '<div class="err" id="taskPhotoErr"></div>' +
+      '</div>' +
+      '<button onclick="submitTaskCompletion(\''+c.ID+'\','+crossDevice+')" id="taskSubmitBtn" ' +
+        'style="width:100%;padding:15px;border:none;border-radius:10px;background:var(--green);color:#fff;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:0.02em;font-family:inherit;box-shadow:0 3px 8px rgba(22,163,74,0.3);transition:all 0.15s">' +
+        '✅ Submit &amp; Complete Task' +
+      '</button>' +
+    '</div>' +
+    '</div>';
+}
+
+function handleTaskPhoto(input) {
+  var file = input.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var MAX=1024, w=img.width, h=img.height;
+      if(w>MAX||h>MAX){ if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
+      var cv = document.createElement("canvas"); cv.width=w; cv.height=h;
+      cv.getContext("2d").drawImage(img,0,0,w,h);
+      taskCompletionPhoto = cv.toDataURL("image/jpeg",0.75);
+      var box = document.getElementById("taskAfterBox");
+      if (box) box.innerHTML = '<img src="'+taskCompletionPhoto+'" style="width:100%;max-height:180px;border-radius:8px;object-fit:cover"><div style="font-size:12px;color:var(--green);margin-top:8px;font-weight:700">✅ Photo ready — looks good!</div>';
+      var err = document.getElementById("taskPhotoErr"); if (err) err.textContent = "";
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitTaskCompletion(id, crossDevice) {
+  var notesEl = document.getElementById("taskNotes");
+  var notes = notesEl ? notesEl.value.trim() : "";
+  var ok = true;
+  if (!notes) { var e=document.getElementById("taskNotesErr"); if(e) e.textContent="Please describe what you did to resolve this issue."; ok=false; }
+  if (!taskCompletionPhoto) { var e=document.getElementById("taskPhotoErr"); if(e) e.textContent="Please upload a completion photo as proof."; ok=false; }
+  if (!ok) return;
+  var btn = document.getElementById("taskSubmitBtn");
+  if (btn) { btn.disabled=true; btn.innerHTML='<span class="spin"></span>Submitting…'; }
+
+  var completedAt = nowStr();
+  var contact = "";
+  var resolved = null;
+
+  if (!crossDevice) {
+    // Same device: update localStorage directly
+    var all = getStoredComplaints();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].ID === id) {
+        all[i].Status = 'Completed';
+        all[i]['Team Remarks'] = notes;
+        all[i]['After Photo URL'] = taskCompletionPhoto;
+        all[i]['Completed At'] = completedAt;
+        all[i]['Responded At'] = all[i]['Responded At'] || completedAt;
+        all[i]['Last Updated'] = completedAt;
+        resolved = all[i];
+        break;
+      }
+    }
+    saveStoredComplaints(all);
+    contact = resolved ? (resolved.Contact || "") : "";
+  } else {
+    // Cross-device: use decoded task data, save a completion record locally
+    resolved = currentTaskData || {};
+    contact = resolved.Contact || "";
+    // Save completion receipt to worker's localStorage for reference
+    try {
+      var receipts = JSON.parse(localStorage.getItem("fh_completions_v1") || "[]");
+      receipts.push({ id: id, notes: notes, at: completedAt });
+      localStorage.setItem("fh_completions_v1", JSON.stringify(receipts));
+    } catch(e2) {}
+  }
+
+  taskCompletionPhoto = "";
+  var contactNum = contact.replace(/\D/g, "");
+  var canNotifyRequester = contactNum.length >= 10;
+
+  // Build WhatsApp "report back to admin" message (for cross-device case)
+  var adminReportBtn = "";
+  if (crossDevice) {
+    var adminMsg =
+      "✅ *Task Completed — Facility Hub*\n\n" +
+      "🆔 *" + id + "*\n" +
+      "📍 " + (resolved.Floor || resolved.Location || "") + "\n" +
+      "🔧 " + (resolved.Category || "") + "\n\n" +
+      "📋 *What I did:*\n" + notes + "\n\n" +
+      "🕐 Completed at: " + completedAt + "\n" +
+      "👷 By: " + (resolved["Assigned To"] || "Worker") + "\n\n" +
+      "📸 After photo taken — please mark as Completed in admin panel.\n\n" +
+      "— Dream11 Facility Hub";
+    adminReportBtn =
+      '<div style="background:var(--g50);border-radius:12px;padding:14px;margin-bottom:12px;text-align:left;border:1px solid var(--g200)">' +
+        '<div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:3px">📢 Notify Admin</div>' +
+        '<div style="font-size:11px;color:var(--g500);margin-bottom:10px">Send this report so admin can update the system.</div>' +
+        '<button onclick="window.open(\'https://wa.me/?text=\'+encodeURIComponent('+JSON.stringify(adminMsg)+'),\'_blank\')" ' +
+          'style="width:100%;padding:12px;border:none;border-radius:9px;background:#25D366;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(37,211,102,0.3)">' +
+          '📲 Send Report to Admin via WhatsApp' +
+        '</button>' +
+      '</div>';
+  }
+
+  var root = document.getElementById("root");
+  if (root) root.innerHTML =
+    // ── Header ──
+    '<div style="background:var(--brand);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,0.2)">' +
+      '<div style="width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;box-shadow:0 2px 6px rgba(230,57,70,0.4)">FH</div>' +
+      '<div><div style="font-weight:800;font-size:13px;letter-spacing:-0.1px">Facility Hub</div><div style="font-size:10px;opacity:0.55;letter-spacing:0.03em">Task Completion · Dream11</div></div>' +
+    '</div>' +
+    // ── Body ──
+    '<div style="max-width:480px;margin:0 auto;padding:24px 16px">' +
+      // Success card
+      '<div style="background:#fff;border-radius:16px;padding:28px 22px;border:1px solid var(--g200);box-shadow:0 4px 16px rgba(0,0,0,0.07);text-align:center;margin-bottom:14px">' +
+        '<div style="width:64px;height:64px;background:var(--green-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 14px">✅</div>' +
+        '<div style="font-size:22px;font-weight:900;color:var(--green-dark);margin-bottom:6px;letter-spacing:-0.3px">Task Completed!</div>' +
+        '<div style="font-size:13px;color:var(--g500)">Complaint <b style="color:var(--g800)">'+id+'</b> has been marked as done.</div>' +
+      '</div>' +
+      // Resolution summary
+      '<div style="background:var(--green-bg);border-radius:12px;padding:14px 16px;border:1.5px solid var(--green-border);margin-bottom:14px">' +
+        '<div style="font-size:10px;font-weight:800;color:var(--green-dark);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">📝 Your Resolution</div>' +
+        '<div style="font-size:13px;color:var(--g800);line-height:1.6">'+esc(notes)+'</div>' +
+      '</div>' +
+      adminReportBtn +
+      (canNotifyRequester
+        ? '<button onclick="notifyRequesterFromTask(\''+id+'\')" style="width:100%;padding:13px;border:none;border-radius:9px;background:#25D366;color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px;font-family:inherit;box-shadow:0 2px 8px rgba(37,211,102,0.3)">📲 Notify Requester via WhatsApp</button>'
+        : '') +
+      '<div style="text-align:center;font-size:11px;color:var(--g400)">You can close this tab now.</div>' +
+    '</div>';
+}
+
+function notifyRequesterFromTask(complaintId) {
+  if (currentTaskData && currentTaskData.Contact) {
+    // Cross-device: build notification directly from decoded task data
+    var c = currentTaskData;
+    var num = (c.Contact || "").replace(/\D/g, "");
+    if (num.length === 10) num = "91" + num;
+    var msg =
+      "✅ *Your complaint has been resolved — Facility Hub*\n\n" +
+      "🆔 ID: *" + c.ID + "*\n" +
+      "📍 Floor: " + (c.Floor || c.Location || "—") + "\n" +
+      "🔧 Category: " + (c.Category || "—") + "\n" +
+      "📝 Issue: " + (c.Description || "—") + "\n\n" +
+      "🏁 Resolved on: " + nowStr() + "\n" +
+      "👷 Resolved by: " + (c["Assigned To"] || "Facility Team") + "\n\n" +
+      "Please rate your experience by opening the app → My Tickets.\n\n" +
+      "— Dream11 Facility Hub";
+    window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank");
+  } else {
+    // Same device: use full localStorage complaint data
+    var all = getStoredComplaints();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].ID === complaintId) { complaints = all; break; }
+    }
+    notifyRequester(complaintId);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// ██  APP CONSTANTS & STATE
+// ═══════════════════════════════════════════════════════
+var CATS = ["Cleaning","AC","Electrical","Plumbing","IT","Other"];
+var CAT_ICON = {Cleaning:"🧹",AC:"❄️",Electrical:"⚡",Plumbing:"🔧",IT:"💻",Other:"📋"};
+var CAT_TEAM = {Cleaning:"Facility Team",AC:"Facility Team",Electrical:"Facility Team",Plumbing:"Facility Team",IT:"IT Team",Other:"Facility Team"};
+var CAT_PRIO = {Cleaning:"Low",AC:"High",Electrical:"Medium",Plumbing:"Medium",IT:"High",Other:"Low"};
+var LOCS = ["8th Floor","7th Floor","6th Floor - DStreet","6th Floor - Cafeteria","6th Floor - FC","4th Floor - DSG"];
+var PRIS = ["Low","Medium","High","Critical"];
+var STATS = ["Open","In Progress","Completed","Closed"];
+var SC = {Open:"#e67e22","In Progress":"#6366f1",Completed:"#27ae60",Closed:"#6b7280"};
+var PC = {Low:"#27ae60",Medium:"#f59e0b",High:"#f97316",Critical:"#dc2626"};
+var ROLES = {
+  floor:   {label:"Floor Incharge",pin:"2222", color:"#f59e0b", cats:null},
+  admin:   {label:"Admin Incharge",pin:"3333", color:"#e63946", cats:null},
+  it:      {label:"IT Incharge",   pin:"4444", color:"#0ea5e9", cats:["IT"]}
+};
+var RP = {
+  facility:{name:"Facility Team", dept:"Facility Mgmt", ini:"FM", bg:"#eef0fb", col:"#6366f1"},
+  floor:   {name:"Floor Incharge",dept:"Operations",    ini:"FI", bg:"#fef9ee", col:"#b45309"},
+  admin:   {name:"Admin Incharge",dept:"Admin Head",    ini:"AH", bg:"#fef2f2", col:"#dc2626"},
+  it:      {name:"IT Incharge",   dept:"IT & Infra",    ini:"IT", bg:"#eff6ff", col:"#1d4ed8"}
+};
+
+var V = "form";
+var role = null;
+var complaints = [];
+var selected = null;
+var dtab = "dashboard";
+var fStat = "All", fCat = "All", fQ = "";
+var fd = {name:"",contact:"",location:"",category:"",priority:"Medium",description:"",photo:""};
+var lastId = "";
+var pinBuf = "", pinTarget = null;
+var completionPhoto = ""; // holds base64 of after/proof photo
+
+// ── Toast ────────────────────────────────────
+function toast(title, body, color) {
+  var c = document.getElementById("toastC");
+  if (!c) return;
+  var d = document.createElement("div");
+  d.className = "toast";
+  d.style.borderLeftColor = color || "#6366f1";
+  d.innerHTML = "<b>" + title + "</b><br><span style='opacity:0.8'>" + (body||"") + "</span>";
+  d.onclick = function(){ d.remove(); };
+  c.appendChild(d);
+  setTimeout(function(){ if(d.parentNode) d.remove(); }, 5000);
+}
+
+// ── Helpers ───────────────────────────────────
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function minAgo(ts){
+  try { return Math.floor((Date.now() - new Date(String(ts))) / 60000); }
+  catch(e){ return 0; }
+}
+function escLvl(c){ return parseInt(c["Escalation Level"]) || 0; }
+function escBadge(c){
+  var l = escLvl(c);
+  if (!l || c.Status==="Closed") return "";
+  var col = l >= 2 ? "#dc2626" : "#f97316";
+  return '<span class="bdg" style="background:'+col+'18;color:'+col+';border:1px solid '+col+'44">'+(l>=2?"🔴 L2":"🟠 L1")+'</span>';
+}
+function slaBadge(c){
+  if (c.Status==="Completed"||c.Status==="Closed") return '<span class="bdg" style="background:#27ae6022;color:#27ae60">SLA Met</span>';
+  var age = minAgo(c["Submitted At"]);
+  if (!c["Responded At"] && age > 30) return '<span class="bdg" style="background:#e74c3c22;color:#e74c3c">Resp. Breached</span>';
+  if (c["Responded At"] && !c["Completed At"] && age > 60) return '<span class="bdg" style="background:#e74c3c22;color:#e74c3c">Res. Breached</span>';
+  var left = !c["Responded At"] ? 30-age : 60-age;
+  return '<span class="bdg" style="background:#f59e0b22;color:#f59e0b">'+left+'m left</span>';
+}
+function stars(val, id, ro){
+  var h = "";
+  for (var n=1;n<=5;n++){
+    h += '<button class="star" '+(ro?'style="cursor:default"':'onclick="rate(\''+id+'\','+n+')"')+'>'+(n<=(val||0)?"★":"☆")+'</button>';
+  }
+  return h;
+}
+
+// ── Nav ───────────────────────────────────────
+function go(v) {
+  V = v;
+  if (v==="form") fd = {name:"",contact:"",location:"",category:"",priority:"Medium",description:"",photo:""};
+  var btns = document.querySelectorAll(".hdr-btn");
+  btns.forEach(function(b){ b.classList.remove("active"); });
+  if (v==="form"||v==="success") btns[0] && btns[0].classList.add("active");
+  else if (v==="mytickets") btns[1] && btns[1].classList.add("active");
+  else if (v==="login"||v==="admin"||v==="detail") {
+    var idx = role ? 3 : 2;
+    btns[idx] && btns[idx].classList.add("active");
+  }
+  draw();
+}
+function draw() {
+  var r = document.getElementById("root");
+  if (!r) return;
+  if (V==="task")        { r.innerHTML = drawTaskView(); return; }
+  if (V==="taskentry")   { r.innerHTML = drawTaskEntry(); return; }
+  if (V==="form")       r.innerHTML = drawForm();
+  else if (V==="success")    r.innerHTML = drawSuccess();
+  else if (V==="mytickets")  { r.innerHTML = '<div class="page"><div class="card"><span class="spin"></span>Loading...</div></div>'; loadMyTickets(); }
+  else if (V==="login")      r.innerHTML = drawLogin();
+  else if (V==="admin")      { r.innerHTML = drawAdminShell(); loadComplaints(); }
+  else if (V==="detail")     r.innerHTML = drawDetail();
+}
+
+// ── TASK ENTRY (worker opens this from the form banner) ───────
+var taskEntryPhoto = "";
+
+function drawTaskEntry() {
+  var hdr = document.getElementById("nav");
+  if (hdr) hdr.style.display = "none";
+  return '<div style="background:var(--brand);color:#fff;padding:0 20px;height:54px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,0.2)">' +
+    '<div style="width:33px;height:33px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0">FH</div>' +
+    '<div style="flex:1"><div style="font-weight:800;font-size:14px">Facility Hub</div><div style="font-size:10px;opacity:0.5">Task Completion · Dream11</div></div>' +
+    '<button onclick="go(\'form\')" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);color:#fff;padding:6px 13px;border-radius:7px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600">✕ Back</button>' +
+  '</div>' +
+  '<div style="max-width:520px;margin:0 auto;padding:20px 16px">' +
+    // Task ID entry
+    '<div style="background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;border:1px solid var(--g200);box-shadow:var(--sh-sm)">' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">' +
+        '<div style="width:36px;height:36px;background:#fef2f2;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">📋</div>' +
+        '<div>' +
+          '<div style="font-size:14px;font-weight:700;color:var(--g800)">Enter Your Task ID</div>' +
+          '<div style="font-size:11px;color:var(--g400);margin-top:1px">From the WhatsApp message (e.g. FH-003)</div>' +
+        '</div>' +
+      '</div>' +
+      '<input id="teTaskId" placeholder="FH-003" ' +
+        'style="width:100%;padding:12px 14px;border:2px solid var(--g200);border-radius:10px;font-size:20px;font-weight:800;font-family:monospace;text-transform:uppercase;outline:none;text-align:center;letter-spacing:3px;transition:border-color 0.15s" ' +
+        'oninput="this.value=this.value.toUpperCase()" onfocus="this.style.borderColor=\'var(--indigo)\'" onblur="this.style.borderColor=\'var(--g200)\'">' +
+      '<div class="err" id="teIdErr"></div>' +
+    '</div>' +
+    // Completion form
+    '<div style="background:var(--green-bg);border-radius:14px;padding:20px;border:2px solid var(--green-border);box-shadow:var(--sh-sm)">' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">' +
+        '<div style="width:36px;height:36px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:1px solid var(--green-border)">✅</div>' +
+        '<div>' +
+          '<div style="font-size:15px;font-weight:800;color:var(--green-dark);letter-spacing:-0.1px">Completion Details</div>' +
+          '<div style="font-size:11px;color:var(--green-text);margin-top:1px">Both fields are required to close this task</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="height:1px;background:var(--green-border);margin-bottom:14px"></div>' +
+      '<div style="margin-bottom:14px">' +
+        '<label style="font-size:12px;font-weight:700;color:var(--g600);margin-bottom:6px;display:block">📝 What did you do? <span style="color:var(--accent);font-weight:500">★ Required</span></label>' +
+        '<textarea id="teNotes" rows="4" placeholder="Describe exactly what you did to fix the issue… (e.g. AC gas recharged, wire replaced, floor deep-cleaned)" ' +
+          'style="width:100%;padding:11px 12px;border:1.5px solid var(--green-border);border-radius:9px;font-size:13px;font-family:inherit;outline:none;resize:vertical;line-height:1.6;transition:border-color 0.15s;background:#fff" onfocus="this.style.borderColor=\'var(--green)\'" onblur="this.style.borderColor=\'var(--green-border)\'"></textarea>' +
+        '<div class="err" id="teNotesErr"></div>' +
+      '</div>' +
+      '<div style="margin-bottom:18px">' +
+        '<label style="font-size:12px;font-weight:700;color:var(--g600);margin-bottom:6px;display:block">📷 After Photo — Proof <span style="color:var(--accent);font-weight:500">★ Required</span></label>' +
+        '<div onclick="document.getElementById(\'tePhotoPi\').click()" id="tePhotoBox" ' +
+          'style="border:2px dashed var(--green-border);border-radius:12px;padding:30px 16px;text-align:center;cursor:pointer;background:#fff;transition:all 0.15s" onmouseover="this.style.background=\'var(--green-bg)\'" onmouseout="this.style.background=\'#fff\'">' +
+          '<div id="tePhotoPrev">' +
+            '<div style="font-size:36px;margin-bottom:8px">📸</div>' +
+            '<div style="font-size:13px;color:var(--green-dark);font-weight:700">Tap to take photo</div>' +
+            '<div style="font-size:11px;color:var(--g400);margin-top:3px">Camera opens automatically</div>' +
+          '</div>' +
+        '</div>' +
+        '<input type="file" id="tePhotoPi" accept="image/*" capture="environment" style="display:none" onchange="handleTePhoto(this)">' +
+        '<div class="err" id="tePhotoErr"></div>' +
+      '</div>' +
+      '<button onclick="submitTaskEntry()" id="teSubmitBtn" ' +
+        'style="width:100%;padding:14px;border:none;border-radius:10px;background:var(--green);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 3px 8px rgba(22,163,74,0.3);transition:all 0.15s">' +
+        '✅ Submit Completion' +
+      '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function handleTePhoto(input) {
+  var file = input.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var MAX=1024, w=img.width, h=img.height;
+      if(w>MAX||h>MAX){ if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
+      var cv = document.createElement("canvas"); cv.width=w; cv.height=h;
+      cv.getContext("2d").drawImage(img,0,0,w,h);
+      taskEntryPhoto = cv.toDataURL("image/jpeg",0.75);
+      var box = document.getElementById("tePhotoBox");
+      if (box) box.innerHTML = '<img src="'+taskEntryPhoto+'" style="width:100%;max-height:180px;border-radius:8px;object-fit:cover"><div style="font-size:12px;color:#16a34a;margin-top:8px;font-weight:700">✅ Photo ready!</div>';
+      var e2 = document.getElementById("tePhotoErr"); if (e2) e2.textContent = "";
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitTaskEntry() {
+  var idEl = document.getElementById("teTaskId");
+  var notesEl = document.getElementById("teNotes");
+  var taskId = idEl ? idEl.value.trim().toUpperCase() : "";
+  var notes = notesEl ? notesEl.value.trim() : "";
+  var ok = true;
+  if (!taskId) { var e=document.getElementById("teIdErr"); if(e) e.textContent="Please enter the task ID from your WhatsApp message."; ok=false; }
+  if (!notes)  { var e=document.getElementById("teNotesErr"); if(e) e.textContent="Please describe what you did to fix the issue."; ok=false; }
+  if (!taskEntryPhoto) { var e=document.getElementById("tePhotoErr"); if(e) e.textContent="Please upload an after photo as proof."; ok=false; }
+  if (!ok) return;
+  var btn = document.getElementById("teSubmitBtn");
+  if (btn) { btn.disabled=true; btn.innerHTML='<span class="spin"></span>Submitting…'; }
+  // Try to update in localStorage if complaint exists on this device (admin device)
+  var all = getStoredComplaints();
+  var found = false;
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].ID === taskId) {
+      all[i].Status = 'Completed';
+      all[i]['Team Remarks'] = notes;
+      all[i]['After Photo URL'] = taskEntryPhoto;
+      all[i]['Completed At'] = nowStr();
+      all[i]['Responded At'] = all[i]['Responded At'] || nowStr();
+      all[i]['Last Updated'] = nowStr();
+      found = true;
+      break;
+    }
+  }
+  if (found) saveStoredComplaints(all);
+  var completedAt = nowStr();
+  var capturedPhoto = taskEntryPhoto;
+  taskEntryPhoto = "";
+
+  // Build a one-tap "apply completion" link for the admin.
+  // Encodes: taskId, notes, completedAt — admin taps it and the complaint updates automatically.
+  var completionPayload = { id: taskId, notes: notes, at: completedAt, photo: capturedPhoto };
+  var applyLink = "";
+  try {
+    var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(completionPayload))));
+    applyLink = APP_CANONICAL_URL + "#apply=" + encodeURIComponent(b64);
+  } catch(e2) {}
+
+  var adminMsg =
+    "✅ *Task Completed — Facility Hub*\n\n" +
+    "🆔 Task ID: *" + taskId + "*\n" +
+    "📋 *What was done:*\n" + notes + "\n\n" +
+    "🕐 Completed: " + completedAt + "\n\n" +
+    "📱 *One tap to update admin panel:*\n" + applyLink + "\n\n" +
+    "📸 After photo — please ask worker to forward the photo in the next message.\n\n" +
+    "— Dream11 Facility Hub";
+
+  var capturedAdminMsg = adminMsg;
+  var root = document.getElementById("root");
+  if (root) root.innerHTML =
+    // ── Header ──
+    '<div style="background:var(--brand);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,0.2)">' +
+      '<div style="width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;box-shadow:0 2px 6px rgba(230,57,70,0.4)">FH</div>' +
+      '<div>' +
+        '<div style="font-weight:800;font-size:13px;letter-spacing:-0.1px">Facility Hub</div>' +
+        '<div style="font-size:10px;opacity:0.55;letter-spacing:0.03em">Task Completion · Dream11</div>' +
+      '</div>' +
+    '</div>' +
+    // ── Body ──
+    '<div style="max-width:480px;margin:0 auto;padding:24px 16px">' +
+      // Success card
+      '<div style="background:#fff;border-radius:16px;padding:28px 22px;border:1px solid var(--g200);box-shadow:0 4px 16px rgba(0,0,0,0.07);text-align:center;margin-bottom:14px">' +
+        '<div style="width:64px;height:64px;background:var(--green-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 14px">✅</div>' +
+        '<div style="font-size:22px;font-weight:900;color:var(--green-dark);margin-bottom:6px;letter-spacing:-0.3px">Task Completed!</div>' +
+        '<div style="font-size:13px;color:var(--g500);margin-bottom:0">Complaint <b style="color:var(--g800)">'+taskId+'</b> has been marked as done.</div>' +
+      '</div>' +
+      // Resolution summary
+      '<div style="background:var(--green-bg);border-radius:12px;padding:14px 16px;border:1.5px solid var(--green-border);margin-bottom:14px">' +
+        '<div style="font-size:10px;font-weight:800;color:var(--green-dark);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">📝 Your Resolution</div>' +
+        '<div style="font-size:13px;color:var(--g800);line-height:1.6">'+esc(notes)+'</div>' +
+      '</div>' +
+      // After photo (if captured)
+      (capturedPhoto ?
+        '<div style="margin-bottom:14px;border-radius:10px;overflow:hidden;border:1.5px solid var(--green-border)">' +
+          '<div style="font-size:10px;font-weight:800;color:var(--green-dark);letter-spacing:0.5px;text-transform:uppercase;padding:8px 12px;background:var(--green-bg)">📷 After Photo</div>' +
+          '<img src="'+capturedPhoto+'" style="width:100%;max-height:180px;object-fit:cover;display:block">' +
+        '</div>' : '') +
+      // WhatsApp panel
+      '<div style="background:var(--g50);border-radius:12px;padding:16px;border:1px solid var(--g200);margin-bottom:12px">' +
+        '<div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:3px">📢 Notify Admin</div>' +
+        '<div style="font-size:11px;color:var(--g500);margin-bottom:12px">Admin taps the link — their panel updates automatically.</div>' +
+        '<button id="teAdminWaBtn" ' +
+          'style="width:100%;padding:13px;border:none;border-radius:9px;background:#25D366;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:0.02em;box-shadow:0 2px 8px rgba(37,211,102,0.3)">' +
+          '📲 Send Report to Admin via WhatsApp' +
+        '</button>' +
+      '</div>' +
+      '<div style="text-align:center;font-size:11px;color:var(--g400)">Then forward your after photo in the same WhatsApp chat.</div>' +
+    '</div>';
+  setTimeout(function() {
+    var waBtn = document.getElementById("teAdminWaBtn");
+    if (waBtn) waBtn.onclick = function() {
+      window.open("https://wa.me/?text=" + encodeURIComponent(capturedAdminMsg), "_blank");
+    };
+  }, 50);
+}
+
+// ── FORM ──────────────────────────────────────
+function drawForm() {
+  var catH = CATS.map(function(c){
+    return '<button type="button" class="cat-pill'+(fd.category===c?" sel":"")+ '" onclick="pickCat(\''+c+'\')">'+(CAT_ICON[c]||"")+" "+c+'</button>';
+  }).join("");
+  var priH = PRIS.map(function(p){
+    var sel = fd.priority===p;
+    return '<button class="pri-btn" id="pb_'+p+'" onclick="pickPri(\''+p+'\')" style="border-color:'+(sel?PC[p]:"var(--g200)")+';color:'+(sel?PC[p]:"var(--g400)")+';background:'+(sel?PC[p]+"18":"#fff")+';font-weight:'+(sel?"800":"600")+'">'+p+'</button>';
+  }).join("");
+  var locH = LOCS.map(function(l){ return '<option value="'+l+'"'+(fd.location===l?" selected":"")+'">'+l+'</option>'; }).join("");
+  return '<div class="page" style="max-width:600px">' +
+    // ── Worker task banner ──
+    '<div onclick="go(\'taskentry\')" style="background:linear-gradient(135deg,#15803d,#166534);color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:13px;cursor:pointer;box-shadow:0 4px 12px rgba(21,128,61,0.28);transition:all 0.15s" onmouseover="this.style.transform=\'translateY(-1px)\';this.style.boxShadow=\'0 6px 16px rgba(21,128,61,0.34)\'" onmouseout="this.style.transform=\'none\';this.style.boxShadow=\'0 4px 12px rgba(21,128,61,0.28)\'">' +
+      '<div style="width:42px;height:42px;background:rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🔧</div>' +
+      '<div style="flex:1">' +
+        '<div style="font-size:14px;font-weight:700;margin-bottom:2px">Got assigned a task?</div>' +
+        '<div style="font-size:12px;opacity:0.8">Tap here to fill the completion form</div>' +
+      '</div>' +
+      '<div style="width:28px;height:28px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">›</div>' +
+    '</div>' +
+    // ── Main form card ──
+    '<div class="card">' +
+      '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:20px">' +
+        '<div style="width:40px;height:40px;background:#fef2f2;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🔔</div>' +
+        '<div>' +
+          '<div class="sec-title">Raise a Complaint</div>' +
+          '<div class="sec-sub" style="margin-bottom:0">Report a facility issue — our team will respond within 30 minutes</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="form-grid">' +
+        '<div><label>Your Name <span style="color:var(--accent)">*</span></label><input id="fn" placeholder="Full name" value="'+esc(fd.name)+'" oninput="fd.name=this.value"><div class="err" id="en"></div></div>' +
+        '<div><label>Email / Phone <span style="color:var(--accent)">*</span></label><input id="fc" placeholder="Email or 10-digit mobile" value="'+esc(fd.contact)+'" oninput="fd.contact=this.value"><div class="err" id="ec"></div></div>' +
+        '<div><label>Floor / Location <span style="color:var(--accent)">*</span></label><select id="fl" onchange="fd.location=this.value"><option value="">— Select floor —</option>'+locH+'</select><div class="err" id="el"></div></div>' +
+        '<div><label>Priority</label><div class="pri-btns">'+priH+'</div></div>' +
+      '</div>' +
+      '<div style="margin-top:16px">' +
+        '<label>Category <span style="color:var(--accent)">*</span></label>' +
+        '<div class="cat-pills">'+catH+'</div>' +
+        (fd.category
+          ? '<div style="font-size:11px;color:var(--g500);margin-top:7px;padding:6px 10px;background:var(--g50);border-radius:7px;display:inline-flex;align-items:center;gap:4px">' +
+              '<span>📤</span><span>Will be assigned to <b style="color:var(--g700)">'+CAT_TEAM[fd.category]+'</b></span>' +
+            '</div>'
+          : '') +
+        '<div class="err" id="ecat"></div>' +
+      '</div>' +
+      '<div style="margin-top:16px">' +
+        '<label>Description</label>' +
+        '<textarea rows="3" placeholder="Briefly describe the issue (what, where, since when)…" oninput="fd.description=this.value" style="resize:vertical">'+esc(fd.description)+'</textarea>' +
+      '</div>' +
+      '<div style="margin-top:16px">' +
+        '<label>📷 Photo <span style="font-weight:400;color:var(--g400)">(optional)</span></label>' +
+        '<div onclick="document.getElementById(\'pi\').click()" id="photoBox" style="border:2px dashed var(--g200);border-radius:10px;padding:22px 16px;text-align:center;cursor:pointer;margin-top:4px;background:var(--g50);transition:all 0.15s" onmouseover="this.style.borderColor=\'var(--indigo)\';this.style.background=\'var(--indigo-bg)\'" onmouseout="this.style.borderColor=\'var(--g200)\';this.style.background=\'var(--g50)\'">' +
+          '<div id="photoPrev">' +
+            '<div style="font-size:28px;margin-bottom:6px">📸</div>' +
+            '<div style="font-size:12px;color:var(--g500);font-weight:600">Tap to take a photo</div>' +
+            '<div style="font-size:11px;color:var(--g400);margin-top:2px">Helps resolve the issue faster</div>' +
+          '</div>' +
+        '</div>' +
+        '<input type="file" id="pi" accept="image/*" capture="environment" style="display:none" onchange="handlePic(this)">' +
+      '</div>' +
+      '<button class="submit-btn" id="sbtn" onclick="doSubmit()">🔔 Submit Complaint</button>' +
+    '</div>' +
+  '</div>';
+}
+function pickCat(c) {
+  fd.category = c;
+  document.getElementById("root").innerHTML = drawForm();
+}
+function pickPri(p) {
+  fd.priority = p;
+  PRIS.forEach(function(x){
+    var b = document.getElementById("pb_"+x);
+    if (!b) return;
+    b.style.borderColor = x===p ? PC[x] : "#e5e7eb";
+    b.style.color = x===p ? PC[x] : "#9ca3af";
+    b.style.background = x===p ? PC[x]+"18" : "#fff";
+  });
+}
+function handlePic(input) {
+  var file = input.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var MAX=1024, w=img.width, h=img.height;
+      if(w>MAX||h>MAX){ if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
+      var cv = document.createElement("canvas"); cv.width=w; cv.height=h;
+      cv.getContext("2d").drawImage(img,0,0,w,h);
+      fd.photo = cv.toDataURL("image/jpeg",0.75);
+      var p = document.getElementById("photoBox");
+      if (p) p.innerHTML = '<img src="'+fd.photo+'" style="max-width:100%;max-height:120px;border-radius:7px"><div style="font-size:11px;color:#22c55e;margin-top:4px">✅ Photo attached</div>';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function doSubmit() {
+  var ok = true;
+  [["name","en"],["contact","ec"],["location","el"]].forEach(function(p){
+    var el = document.getElementById(p[1]);
+    if (!fd[p[0]] || !String(fd[p[0]]).trim()) { if(el) el.textContent="Required"; ok=false; }
+    else { if(el) el.textContent=""; }
+  });
+  if (!ok) return;
+  if (!fd.category) { var el=document.getElementById("ecat"); if(el) el.textContent="Select a category"; return; }
+  var btn = document.getElementById("sbtn");
+  if (btn) { btn.disabled=true; btn.innerHTML='<span class="spin"></span>Submitting…'; }
+  google.script.run
+    .withSuccessHandler(function(r){
+      if (r.success) { lastId=r.id; V="success"; draw(); toast("Submitted!","ID: "+r.id,"#22c55e"); }
+      else { if(btn){btn.disabled=false;btn.textContent="Submit Complaint";} alert("Error: "+r.error); }
+    })
+    .withFailureHandler(function(e){
+      if(btn){btn.disabled=false;btn.textContent="Submit Complaint";}
+      alert("Failed: "+e.message);
+    })
+    .submitComplaint(fd);
+}
+
+// ── SUCCESS ───────────────────────────────────
+function drawSuccess() {
+  return '<div class="page" style="max-width:520px">' +
+    '<div style="background:#fff;border-radius:20px;padding:40px 32px;text-align:center;border:1px solid var(--g200);box-shadow:var(--sh)">' +
+      '<div style="width:72px;height:72px;background:var(--green-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px">✅</div>' +
+      '<h2 style="font-size:22px;font-weight:800;color:var(--g900);margin-bottom:6px;letter-spacing:-0.3px">Complaint Submitted!</h2>' +
+      '<p style="color:var(--g400);font-size:13px;margin-bottom:24px">Assigned to <b style="color:var(--g600)">'+(CAT_TEAM[fd.category]||"Facility Team")+'</b> · Response within 30 min</p>' +
+      '<div style="background:var(--green-bg);border:1.5px solid var(--green-border);border-radius:14px;padding:18px 24px;display:inline-block;margin-bottom:28px;min-width:200px">' +
+        '<div style="font-size:10px;color:var(--green-dark);font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px">Your Complaint ID</div>' +
+        '<div style="font-size:28px;font-weight:900;color:var(--green-dark);letter-spacing:3px;font-variant-numeric:tabular-nums">'+lastId+'</div>' +
+        '<div style="font-size:11px;color:var(--green);margin-top:6px;opacity:0.8">Save this for reference</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:10px;justify-content:center">' +
+        '<button onclick="go(\'form\')" style="padding:10px 22px;border:none;border-radius:9px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 2px 6px rgba(230,57,70,0.3)">+ New Complaint</button>' +
+        '<button onclick="go(\'mytickets\')" style="padding:10px 20px;border:1.5px solid var(--g200);border-radius:9px;background:#fff;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;color:var(--g600);transition:all 0.15s" onmouseover="this.style.background=\'var(--g50)\'" onmouseout="this.style.background=\'#fff\'">View My Tickets</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+// ── MY TICKETS ────────────────────────────────
+function loadMyTickets() {
+  google.script.run
+    .withSuccessHandler(function(r){
+      if (r.success) renderMyTickets(r.data, r.user);
+      else document.getElementById("root").innerHTML = '<div class="page"><div class="card">Error: '+r.error+'</div></div>';
+    })
+    .withFailureHandler(function(e){
+      document.getElementById("root").innerHTML = '<div class="page"><div class="card">Failed: '+e.message+'</div></div>';
+    })
+    .getMyComplaints();
+}
+function renderMyTickets(data, user) {
+  var cnt = {t:data.length, o:0, ip:0, r:0};
+  data.forEach(function(c){
+    if(c.Status==="Open") cnt.o++;
+    else if(c.Status==="In Progress") cnt.ip++;
+    else if(c.Status==="Completed"||c.Status==="Closed") cnt.r++;
+  });
+  var noUser = !getSessionUser();
+  var cards = noUser
+    ? '<div style="background:#fff;border-radius:var(--r-lg);padding:40px 24px;text-align:center;border:1px solid var(--g200);box-shadow:var(--sh-sm)">' +
+        '<div style="font-size:44px;margin-bottom:14px">🎫</div>' +
+        '<div style="font-weight:800;font-size:16px;color:var(--g800);margin-bottom:6px">No session found</div>' +
+        '<div style="color:var(--g400);font-size:13px;margin-bottom:20px;line-height:1.6">Submit a complaint first — your ticket history will appear here automatically.</div>' +
+        '<button onclick="go(\'form\')" style="padding:10px 22px;border:none;border-radius:9px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 2px 6px rgba(230,57,70,0.3)">Report an Issue</button>' +
+      '</div>'
+    : data.length === 0
+      ? '<div style="background:#fff;border-radius:var(--r-lg);padding:40px 24px;text-align:center;border:1px solid var(--g200)"><div style="font-size:36px;margin-bottom:10px">🎉</div><div style="font-weight:700;color:var(--g600)">No complaints raised yet</div></div>'
+      : data.map(function(c){
+          var sCol = SC[c.Status]||"#888";
+          var pCol = PC[c.Priority]||"#888";
+          var isDone = c.Status==="Completed"||c.Status==="Closed";
+          return '<div style="background:#fff;border-radius:var(--r-lg);padding:16px 18px;margin-bottom:10px;border:1px solid var(--g200);border-left:3px solid '+sCol+';box-shadow:var(--sh-xs)">' +
+            '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:flex-start">' +
+              '<div>' +
+                '<div style="font-weight:800;font-size:13px;color:var(--indigo);letter-spacing:0.02em">'+c.ID+'</div>' +
+                '<div style="font-size:11px;color:var(--g400);margin-top:1px">'+c["Submitted At"]+'</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
+                '<span class="bdg" style="background:'+sCol+'18;color:'+sCol+'">'+c.Status+'</span>' +
+                '<span class="bdg" style="background:'+pCol+'18;color:'+pCol+'">'+c.Priority+'</span>' +
+                escBadge(c) + slaBadge(c) +
+              '</div>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
+              '<div class="df"><div class="df-l">Floor</div><div class="df-v">'+esc(c.Floor||"—")+'</div></div>' +
+              '<div class="df"><div class="df-l">Category</div><div class="df-v">'+(CAT_ICON[c.Category]||"")+" "+esc(c.Category)+'</div></div>' +
+            '</div>' +
+            '<div style="background:var(--g50);border-radius:8px;padding:10px 12px;border:1px solid var(--g100)">' +
+              '<div style="font-size:10px;color:var(--g400);font-weight:700;text-transform:uppercase;margin-bottom:4px">Description</div>' +
+              '<div style="font-size:12px;color:var(--g700);line-height:1.6">'+esc(c.Description||"—")+'</div>' +
+            '</div>' +
+            (c["Team Remarks"]
+              ? '<div style="font-size:12px;background:var(--green-bg);border-radius:7px;padding:8px 12px;margin-top:8px;border:1px solid var(--green-border);color:var(--green-dark);font-weight:600">💬 '+esc(c["Team Remarks"])+'</div>'
+              : '') +
+            (isDone
+              ? '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--g100)">' +
+                  '<div style="font-size:11px;color:var(--g400);margin-bottom:4px">Rate your experience</div>' +
+                  (c.Rating
+                    ? '<div>'+stars(c.Rating,c.ID,true)+'<span style="font-size:11px;color:var(--g400);margin-left:6px">'+c.Rating+'/5</span></div>'
+                    : stars(0,c.ID,false)) +
+                '</div>'
+              : '') +
+          '</div>';
+        }).join("");
+
+  document.getElementById("root").innerHTML =
+    '<div class="page">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">' +
+        '<div>' +
+          '<h2 style="font-size:18px;font-weight:800;color:var(--g900)">🎫 My Tickets</h2>' +
+          '<div style="font-size:12px;color:var(--g400);margin-top:2px">'+(user||"Guest")+'</div>' +
+        '</div>' +
+        '<button onclick="go(\'mytickets\')" style="border:1px solid var(--g200);background:#fff;border-radius:8px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;color:var(--g600);box-shadow:var(--sh-xs)" onmouseover="this.style.background=\'var(--g50)\'" onmouseout="this.style.background=\'#fff\'">↺ Refresh</button>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px">' +
+        [["Total","#2563eb",cnt.t,"All raised"],["Open","#e67e22",cnt.o,"Pending"],["In Progress","#6366f1",cnt.ip,"Attending"],["Resolved","#16a34a",cnt.r,"Closed"]].map(function(x){
+          return '<div class="stat" style="border-top-color:'+x[1]+'">' +
+            '<div class="stat-l">'+x[0]+'</div>' +
+            '<div class="stat-v" style="color:'+x[1]+'">'+x[2]+'</div>' +
+            '<div class="stat-s">'+x[3]+'</div>' +
+          '</div>';
+        }).join("") +
+      '</div>' +
+      cards +
+    '</div>';
+}
+function rate(id, val) {
+  google.script.run
+    .withSuccessHandler(function(r){ if(r.success){ toast("Rating saved","⭐ Thanks!","#f59e0b"); go("mytickets"); } })
+    .withFailureHandler(function(){})
+    .saveRating(id, val);
+}
+
+// ── LOGIN ─────────────────────────────────────
+function drawLogin() {
+  var cards = Object.keys(ROLES).map(function(k){
+    var p = RP[k];
+    var isSelected = pinTarget === k;
+    return '<div onclick="selectRole(\''+k+'\')" style="background:#fff;border-radius:14px;padding:15px 16px;display:flex;align-items:center;gap:13px;margin-bottom:10px;cursor:pointer;border:2px solid '+(isSelected?p.col:'var(--g200)')+';box-shadow:'+(isSelected?'0 0 0 3px '+p.col+'22,var(--sh-sm)':'var(--sh-xs)')+';transition:all 0.18s">' +
+      '<div style="width:44px;height:44px;border-radius:50%;background:'+p.bg+';color:'+p.col+';display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;border:2px solid '+p.col+'22">'+p.ini+'</div>' +
+      '<div style="flex:1">' +
+        '<div style="font-weight:700;font-size:14px;color:var(--g800)">'+p.name+'</div>' +
+        '<div style="font-size:11px;color:var(--g400);margin-top:1px">'+p.dept+'</div>' +
+      '</div>' +
+      '<div style="width:28px;height:28px;border-radius:50%;background:'+(isSelected?p.col:'var(--g100)')+';display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.2s">'+(isSelected?'✓':'›')+'</div>' +
+    '</div>';
+  }).join("");
+
+  var pinSection = pinTarget ? (function(){
+    var p = RP[pinTarget];
+    var dots = '';
+    for(var i=0;i<4;i++) dots += '<div style="width:14px;height:14px;border-radius:50%;border:2px solid '+(i<pinBuf.length?p.col:'var(--g300)')+';background:'+(i<pinBuf.length?p.col:'transparent')+';transition:all 0.15s;transform:'+(i<pinBuf.length?'scale(1.1)':'scale(1)')+'"></div>';
+    var pinErr = pinBuf.length===4 && pinBuf!==ROLES[pinTarget].pin
+      ? '<div style="color:#ef4444;font-size:12px;margin-bottom:8px;text-align:center;font-weight:600;background:#fef2f2;padding:6px 12px;border-radius:7px">❌ Wrong PIN — try again</div>'
+      : '<div style="min-height:28px;margin-bottom:4px"></div>';
+    return '<div style="background:#fff;border-radius:16px;padding:22px 20px;margin-top:14px;border:2px solid '+p.col+'28;box-shadow:var(--sh);text-align:center">' +
+      '<div style="display:inline-flex;align-items:center;gap:7px;background:'+p.bg+';padding:5px 14px;border-radius:20px;margin-bottom:10px">' +
+        '<div style="width:22px;height:22px;border-radius:50%;background:'+p.col+'22;color:'+p.col+';display:flex;align-items:center;justify-content:center;font-weight:800;font-size:9px">'+p.ini+'</div>' +
+        '<span style="font-size:12px;font-weight:700;color:'+p.col+'">'+p.name+'</span>' +
+      '</div>' +
+      '<div style="font-size:12px;color:var(--g400);margin-bottom:14px">Enter your 4-digit PIN to continue</div>' +
+      '<div style="display:flex;gap:12px;justify-content:center;margin-bottom:14px">'+dots+'</div>' +
+      pinErr +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:234px;margin:0 auto">' +
+        [1,2,3,4,5,6,7,8,9].map(function(n){
+          return '<button onclick="addPin('+n+')" class="pin-key">'+n+'</button>';
+        }).join('') +
+        '<button onclick="clearPin()" class="pin-key" style="color:#ef4444;font-size:12px">CLR</button>' +
+        '<button onclick="addPin(0)" class="pin-key">0</button>' +
+        '<button onclick="backPin()" class="pin-key">⌫</button>' +
+      '</div>' +
+      '<div style="margin-top:14px;padding:8px 12px;background:var(--green-bg);border-radius:8px;font-size:11px;color:#166534">💡 Defaults — Floor: 2222 · Admin: 3333 · IT: 4444</div>' +
+      '<button onclick="cancelPin()" style="margin-top:10px;border:none;background:none;color:var(--g400);font-size:12px;cursor:pointer;padding:6px 12px;border-radius:7px;transition:background 0.15s" onmouseover="this.style.background=\'var(--g50)\'" onmouseout="this.style.background=\'none\'">Cancel</button>' +
+    '</div>';
+  })() : '<div style="margin-top:14px;padding:12px 16px;background:var(--g50);border-radius:10px;font-size:12px;color:var(--g400);text-align:center;border:1px solid var(--g100)">👆 Select a role above to continue</div>';
+
+  return '<div style="min-height:100vh;background:linear-gradient(135deg,var(--g50) 0%,#f0f4ff 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px">' +
+    '<div style="text-align:center;margin-bottom:28px">' +
+      '<div style="width:56px;height:56px;background:var(--brand);border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;margin:0 auto 14px;box-shadow:var(--sh)">FH</div>' +
+      '<h1 style="font-size:22px;font-weight:800;color:var(--g900);margin-bottom:4px;letter-spacing:-0.3px">Admin Panel</h1>' +
+      '<p style="font-size:13px;color:var(--g400)">Dream11 Facility Management</p>' +
+    '</div>' +
+    '<div style="width:100%;max-width:400px;background:#fff;border-radius:20px;padding:24px;box-shadow:var(--sh-xl);border:1px solid var(--g200)">' +
+      '<div style="font-size:12px;font-weight:700;color:var(--g500);margin-bottom:14px;text-transform:uppercase;letter-spacing:0.08em">Select your role</div>' +
+      cards + pinSection +
+    '</div>' +
+    '<p style="font-size:11px;color:var(--g400);margin-top:20px">v2.0 · Dream11 Operations Platform</p>' +
+  '</div>';
+}
+function selectRole(k) {
+  pinTarget = k; pinBuf = "";
+  V = "login"; draw();
+}
+function addPin(n) {
+  if (pinBuf.length >= 4) return;
+  pinBuf += String(n);
+  if (pinBuf.length === 4) {
+    if (pinBuf === ROLES[pinTarget].pin) {
+      role = pinTarget; dtab = "dashboard"; fStat="All"; fCat="All"; fQ="";
+      setNavRole();
+      V = "admin"; draw();
+      toast("Welcome!", RP[role].name, "#22c55e");
+    } else {
+      draw();
+      setTimeout(function(){ pinBuf=""; draw(); }, 1000);
+    }
+  } else {
+    draw();
+  }
+}
+function backPin() { if(pinBuf.length>0){ pinBuf=pinBuf.slice(0,-1); draw(); } }
+function clearPin() { pinBuf=""; draw(); }
+function cancelPin() { pinTarget=null; pinBuf=""; draw(); }
+function setNavRole() {
+  var p = RP[role];
+  document.getElementById("nav").innerHTML =
+    '<div style="display:flex;align-items:center;gap:7px;padding:4px 10px;background:rgba(255,255,255,0.08);border-radius:20px">' +
+      '<div style="width:22px;height:22px;border-radius:50%;background:'+p.col+';display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff">'+p.ini+'</div>' +
+      '<span style="font-size:11px;color:rgba(255,255,255,0.75);font-weight:600">'+p.name+'</span>' +
+    '</div>' +
+    '<button class="hdr-btn" onclick="go(\'form\')">📋 Submit</button>' +
+    '<button class="hdr-btn" onclick="go(\'mytickets\')">🎫 Tickets</button>' +
+    '<button class="hdr-btn active" onclick="go(\'admin\')">🛠 Dashboard</button>' +
+    '<button class="hdr-btn" style="background:rgba(220,38,38,0.25);color:rgba(255,200,200,0.9)" onclick="logout()">🚪 Logout</button>';
+}
+function syncAllToSheets() {
+  if (!GAS_READY) { toast("GAS not configured", 2000); return; }
+  var all = getStoredComplaints();
+  if (!all.length) { toast("No complaints to sync", 2000); return; }
+  var btn = document.getElementById("syncAllBtn");
+  var status = document.getElementById("syncAllStatus");
+  if (btn) { btn.disabled = true; btn.textContent = "Syncing…"; }
+  var done = 0;
+  var total = all.length;
+  function next() {
+    if (done >= total) {
+      if (btn) { btn.disabled = false; btn.textContent = "✅ Sync Complete — " + total + " complaints pushed!"; btn.style.background = "var(--green)"; }
+      if (status) status.textContent = total + " complaint(s) successfully synced to Google Sheets.";
+      toast("✅ All " + total + " complaints synced to Sheets!", 3000);
+      // Also sync members & phones
+      gasPost({ action: "saveMembers", members: getStoredMembers(), phones: getStoredPhones() });
+      gasPost({ action: "setCounter", counter: lsGet(LS_COUNTER, 0) || 0 });
+      return;
+    }
+    var c = all[done];
+    done++;
+    if (status) status.textContent = "Syncing " + done + " of " + total + "…";
+    fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "upsertComplaint", complaint: c })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(){ next(); })
+    .catch(function(){ next(); }); // skip errors, keep going
+  }
+  next();
+}
+
+function logout() {
+  role=null; pinBuf=""; pinTarget=null;
+  document.getElementById("nav").innerHTML =
+    '<button class="hdr-btn active" onclick="go(\'form\')">📋 Submit</button>' +
+    '<button class="hdr-btn" onclick="go(\'mytickets\')">🎫 My Tickets</button>' +
+    '<button class="hdr-btn" onclick="go(\'login\')">🔐 Admin</button>';
+  V="form"; draw();
+}
+
+// ── ADMIN SHELL ───────────────────────────────
+function drawAdminShell() {
+  return '<div class="dash"><div class="sidebar" id="sb">'+drawSidebar()+'</div><div class="dmain" id="dm"><span class="spin"></span>Loading…</div></div>';
+}
+function drawSidebar() {
+  var r = ROLES[role];
+  var visible = r.cats ? complaints.filter(function(c){ return r.cats.indexOf(c.Category)>-1; }) : complaints;
+  var openCnt = visible.filter(function(c){ return c.Status==="Open"; }).length;
+  var escCnt  = visible.filter(function(c){ return escLvl(c)>0&&c.Status!=="Closed"&&c.Status!=="Completed"; }).length;
+  var tabs = [
+    {id:"dashboard",ico:"📊",lbl:"Dashboard"},
+    {id:"complaints",ico:"📋",lbl:"Complaints",badge:openCnt},
+    {id:"reports",ico:"📈",lbl:"Reports"},
+    {id:"qr",ico:"📷",lbl:"QR Code"},
+    {id:"settings",ico:"⚙️",lbl:"Settings"}
+  ];
+  var rp = RP[role]||{};
+  return '<div style="padding:14px 16px 12px;background:linear-gradient(160deg,var(--brand),var(--brand-2));margin-bottom:4px">' +
+    '<div style="display:flex;align-items:center;gap:9px">' +
+      '<div style="width:36px;height:36px;background:'+rp.col+';border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:12px;flex-shrink:0;box-shadow:0 2px 4px rgba(0,0,0,0.2)">'+rp.ini+'</div>' +
+      '<div>' +
+        '<div style="font-size:12px;font-weight:700;color:#fff;line-height:1.3">'+rp.name+'</div>' +
+        '<div style="font-size:10px;color:rgba(255,255,255,0.45);margin-top:1px">'+rp.dept+'</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>' +
+  '<div style="padding:6px 0">' +
+  tabs.map(function(t){
+    var on = dtab===t.id;
+    return '<div class="si'+(on?" on":"") +'" onclick="switchTab(\''+t.id+'\')">'+
+      '<span style="font-size:15px;width:22px;text-align:center;flex-shrink:0">'+t.ico+'</span>'+
+      '<span style="flex:1;font-size:13px">'+t.lbl+'</span>'+
+      (t.badge?'<span style="background:#dc2626;color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;min-width:20px;text-align:center;line-height:1.6">'+t.badge+'</span>':'')+
+    '</div>';
+  }).join("") +
+  '</div>' +
+  (escCnt ? '<div style="margin:4px 10px 8px;background:#fff7ed;border-radius:9px;padding:9px 11px;border:1px solid #fde68a">'+
+    '<div style="font-size:11px;font-weight:700;color:#c2410c;display:flex;align-items:center;gap:5px">⏰ <span>'+escCnt+' overdue SLA</span></div>'+
+    '<button onclick="switchTab(\'complaints\')" style="font-size:11px;color:#c2410c;background:none;border:none;cursor:pointer;padding:0;margin-top:3px;font-weight:600;font-family:inherit">Review now →</button>'+
+  '</div>' : '');
+}
+function loadComplaints() {
+  loadTeamMembers(function(){
+    google.script.run
+      .withSuccessHandler(function(r){
+        if (r.success) { complaints=r.data; renderAdmin(); }
+        else { var d=document.getElementById("dm"); if(d) d.innerHTML='<div class="empty">Error: '+r.error+'</div>'; }
+      })
+      .withFailureHandler(function(e){
+        var d=document.getElementById("dm"); if(d) d.innerHTML='<div class="empty">Failed: '+e.message+'</div>';
+      })
+      .getComplaints();
+  });
+}
+function renderAdmin() {
+  var sb = document.getElementById("sb");
+  if (sb) sb.innerHTML = drawSidebar();
+  switchTab(dtab);
+}
+function switchTab(t) {
+  dtab = t;
+  document.querySelectorAll(".si").forEach(function(el){ el.classList.remove("on"); });
+  var el = document.querySelector('[onclick="switchTab(\''+t+'\')"]');
+  if (el) el.classList.add("on");
+  var dm = document.getElementById("dm"); if(!dm) return;
+  var r = ROLES[role];
+  var visible = r.cats ? complaints.filter(function(c){ return r.cats.indexOf(c.Category)>-1; }) : complaints;
+  if (t==="dashboard")   dm.innerHTML = drawDashboard(visible);
+  else if (t==="complaints") dm.innerHTML = drawComplaints(visible);
+  else if (t==="reports")    dm.innerHTML = drawReports(visible);
+  else if (t==="qr")         dm.innerHTML = drawQR();
+  else if (t==="settings")   dm.innerHTML = drawSettings();
+}
+
+// ── DASHBOARD TAB ─────────────────────────────
+function svgDonut(segs, sz, label, sub) {
+  sz = sz||130; var cx=sz/2, cy=sz/2, ro=sz/2-6, ri=ro*0.62;
+  var total=segs.reduce(function(s,x){return s+x.v;},0);
+  if(!total) return '<svg width="'+sz+'" height="'+sz+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+ro+'" fill="#f1f5f9"/><circle cx="'+cx+'" cy="'+cy+'" r="'+ri+'" fill="#fff"/></svg>';
+  var paths="", a=-Math.PI/2;
+  segs.forEach(function(seg){
+    if(!seg.v) return;
+    var angle=(seg.v/total)*2*Math.PI, end=a+angle, la=angle>Math.PI?1:0;
+    var x1=cx+ro*Math.cos(a),y1=cy+ro*Math.sin(a),x2=cx+ro*Math.cos(end),y2=cy+ro*Math.sin(end);
+    var ix1=cx+ri*Math.cos(end),iy1=cy+ri*Math.sin(end),ix2=cx+ri*Math.cos(a),iy2=cy+ri*Math.sin(a);
+    paths+='<path d="M '+x1+' '+y1+' A '+ro+' '+ro+' 0 '+la+' 1 '+x2+' '+y2+' L '+ix1+' '+iy1+' A '+ri+' '+ri+' 0 '+la+' 0 '+ix2+' '+iy2+' Z" fill="'+seg.c+'"/>';
+    a=end;
+  });
+  return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'">'+paths+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+ri+'" fill="#fff"/>'+
+    '<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#0f172a">'+label+'</text>'+
+    '<text x="'+cx+'" y="'+(cy+13)+'" text-anchor="middle" font-size="9" fill="#94a3b8">'+sub+'</text>'+
+  '</svg>';
+}
+function miniRing(pct, color, sz) {
+  sz=sz||44; var cx=sz/2,cy=sz/2,r=sz/2-4,circ=2*Math.PI*r;
+  var dash=circ*(pct/100), gap=circ-dash;
+  return '<svg width="'+sz+'" height="'+sz+'" style="transform:rotate(-90deg)">'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#f1f5f9" stroke-width="4"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="4" stroke-dasharray="'+dash+' '+gap+'" stroke-linecap="round"/>'+
+  '</svg>';
+}
+function drawDashboard(vis) {
+  // ── compute all metrics ──
+  var total=vis.length, open=0, ip=0, done=0, closed=0, escCount=0;
+  var catCnt={}, priCnt={Low:0,Medium:0,High:0,Critical:0}, floorCnt={};
+  var assigneeStats={}, totalMin=0, resolvedN=0;
+  LOCS.forEach(function(l){floorCnt[l]=0;});
+  vis.forEach(function(c){
+    if(c.Status==="Open")open++;
+    else if(c.Status==="In Progress")ip++;
+    else if(c.Status==="Completed")done++;
+    else if(c.Status==="Closed")closed++;
+    if(escLvl(c)>0&&c.Status!=="Completed"&&c.Status!=="Closed")escCount++;
+    catCnt[c.Category]=(catCnt[c.Category]||0)+1;
+    if(priCnt[c.Priority]!==undefined)priCnt[c.Priority]++;
+    var fl=c.Floor||c.Location||"Unknown";
+    floorCnt[fl]=(floorCnt[fl]||0)+1;
+    if(c["Assigned To"]){
+      c["Assigned To"].split(",").forEach(function(a){
+        var n=a.trim(); if(!n)return;
+        if(!assigneeStats[n])assigneeStats[n]={assigned:0,done:0};
+        assigneeStats[n].assigned++;
+        if(c.Status==="Completed"||c.Status==="Closed")assigneeStats[n].done++;
+      });
+    }
+    if((c.Status==="Completed"||c.Status==="Closed")&&c["Submitted At"]&&c["Completed At"]){
+      try{var ms=new Date(c["Completed At"])-new Date(c["Submitted At"]);if(ms>0){totalMin+=ms/60000;resolvedN++;}}catch(e2){}
+    }
+  });
+  var resRate=total?Math.round((done+closed)/total*100):0;
+  var avgMin=resolvedN?Math.round(totalMin/resolvedN):0;
+  var avgStr=avgMin>=60?Math.floor(avgMin/60)+"h "+(avgMin%60)+"m":avgMin+"m";
+  var overdue=vis.filter(function(c){return escLvl(c)>0&&c.Status!=="Completed"&&c.Status!=="Closed";}).length;
+  var ontrack=vis.filter(function(c){return escLvl(c)===0&&c.Status!=="Completed"&&c.Status!=="Closed";}).length;
+  var e1=vis.filter(function(c){return escLvl(c)===1&&c.Status!=="Completed"&&c.Status!=="Closed";}).length;
+  var e2=vis.filter(function(c){return escLvl(c)>=2&&c.Status!=="Completed"&&c.Status!=="Closed";}).length;
+
+  // ── escalation banner ──
+  var banner = overdue?
+    '<div style="background:linear-gradient(135deg,#fef2f2,#fff5f5);border:1.5px solid #fca5a5;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px">'+
+      '<div style="display:flex;align-items:center;gap:10px">'+
+        '<div style="width:36px;height:36px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">⚠️</div>'+
+        '<div><div style="font-size:13px;font-weight:800;color:#dc2626">'+overdue+' complaint'+(overdue>1?'s':'')+' overdue SLA</div>'+
+          '<div style="font-size:11px;color:#ef4444;margin-top:1px">Immediate attention required</div></div>'+
+      '</div>'+
+      '<button onclick="switchTab(\'complaints\')" style="border:none;background:#dc2626;color:#fff;padding:7px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Review now →</button>'+
+    '</div>':"";
+
+  // ── hero stat cards ──
+  var cards=[
+    {ico:"📋",label:"Total",val:total,sub:"All complaints",ac:"var(--brand)",bg:"var(--brand)",vc:"#fff",sc:"rgba(255,255,255,0.65)",dark:true},
+    {ico:"🔴",label:"Open",val:open,sub:total?Math.round(open/total*100)+"% of total":"Pending",ac:"#ea580c",bg:"#fff7ed",vc:"#ea580c",sc:"#c2410c"},
+    {ico:"🔵",label:"In Progress",val:ip,sub:"Being attended",ac:"var(--blue)",bg:"var(--blue-bg)",vc:"var(--blue)",sc:"var(--indigo)"},
+    {ico:"✅",label:"Resolved",val:done+closed,sub:resRate+"% resolution rate",ac:"var(--green)",bg:"var(--green-bg)",vc:"var(--green-dark)",sc:"var(--green)"},
+    {ico:"⏰",label:"Escalated",val:overdue,sub:overdue?"Need action":"All on track",ac:overdue?"var(--red)":"var(--green)",bg:overdue?"var(--red-bg)":"var(--green-bg)",vc:overdue?"var(--red)":"var(--green-dark)",sc:overdue?"#ef4444":"var(--green)"}
+  ];
+  var statsH='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px">'+
+    cards.map(function(c){
+      return '<div style="background:'+c.bg+';border-radius:12px;padding:14px 16px;border:1px solid rgba(0,0,0,0.06);border-top:3px solid '+c.ac+'">'+
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+          '<div>'+
+            '<div style="font-size:10px;font-weight:700;color:'+c.sc+';letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">'+c.label+'</div>'+
+            '<div style="font-size:28px;font-weight:900;color:'+c.vc+';line-height:1">'+c.val+'</div>'+
+            '<div style="font-size:10px;color:'+c.sc+';margin-top:5px">'+c.sub+'</div>'+
+          '</div>'+
+          '<div style="font-size:20px;opacity:0.6">'+c.ico+'</div>'+
+        '</div>'+
+      '</div>';
+    }).join("")+'</div>';
+
+  // ── donut chart (status) ──
+  var donutSegs=[
+    {v:open,c:"#f97316",label:"Open"},
+    {v:ip,c:"#6366f1",label:"In Progress"},
+    {v:done,c:"#22c55e",label:"Completed"},
+    {v:closed,c:"#94a3b8",label:"Closed"}
+  ];
+  var donutLegend=donutSegs.filter(function(s){return s.v>0;}).map(function(s){
+    return '<div style="display:flex;align-items:center;gap:7px;margin-bottom:7px;padding:5px 8px;background:var(--g50);border-radius:7px">'+
+      '<div style="width:9px;height:9px;border-radius:50%;background:'+s.c+';flex-shrink:0"></div>'+
+      '<span style="font-size:12px;color:var(--g600);flex:1">'+s.label+'</span>'+
+      '<span style="font-size:12px;font-weight:700;color:var(--g800)">'+s.v+'</span>'+
+      '<span style="font-size:10px;color:var(--g400);min-width:28px;text-align:right">'+(total?Math.round(s.v/total*100):0)+'%</span>'+
+    '</div>';
+  }).join("");
+  var donutSection=
+    '<div style="background:#fff;border-radius:14px;padding:18px;border:1px solid var(--g100);margin-bottom:14px;box-shadow:var(--sh-xs)">'+
+      '<div style="font-size:13px;font-weight:800;color:var(--g900);margin-bottom:14px;display:flex;align-items:center;gap:7px">'+
+        '<span style="font-size:16px">📊</span> Status Overview'+
+      '</div>'+
+      '<div style="display:flex;align-items:center;gap:20px">'+
+        '<div style="flex-shrink:0">'+svgDonut(donutSegs,130,resRate+"%","resolved")+'</div>'+
+        '<div style="flex:1">'+donutLegend+'</div>'+
+      '</div>'+
+    '</div>';
+
+  // ── SLA & performance cards ──
+  var slaSection=
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">'+
+      '<div style="background:#fff;border-radius:12px;padding:14px;border:1px solid var(--g100);box-shadow:var(--sh-xs);display:flex;align-items:center;gap:12px">'+
+        miniRing(resRate,"#22c55e",50)+
+        '<div><div style="font-size:10px;color:var(--g400);font-weight:700;text-transform:uppercase">Resolution Rate</div>'+
+          '<div style="font-size:20px;font-weight:900;color:var(--green-dark)">'+resRate+'%</div></div>'+
+      '</div>'+
+      '<div style="background:#fff;border-radius:12px;padding:14px;border:1px solid var(--g100);box-shadow:var(--sh-xs);display:flex;align-items:center;gap:12px">'+
+        '<div style="font-size:28px">⏱️</div>'+
+        '<div><div style="font-size:10px;color:var(--g400);font-weight:700;text-transform:uppercase">Avg Resolution</div>'+
+          '<div style="font-size:20px;font-weight:900;color:var(--indigo)">'+(resolvedN?avgStr:"—")+'</div></div>'+
+      '</div>'+
+    '</div>';
+
+  // ── floor heatmap ──
+  var maxFloor=Math.max.apply(null,Object.values(floorCnt).concat([1]));
+  var floorH='<div style="background:#fff;border-radius:14px;padding:18px;border:1px solid var(--g100);margin-bottom:14px;box-shadow:var(--sh-xs)">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">'+
+      '<div style="font-size:13px;font-weight:800;color:var(--g900);display:flex;align-items:center;gap:7px"><span>🏢</span> Complaints by Floor</div>'+
+      '<div style="font-size:10px;color:var(--g400)">Total: '+total+'</div>'+
+    '</div>'+
+    LOCS.map(function(l){
+      var cnt=floorCnt[l]||0, pct=maxFloor?Math.round(cnt/maxFloor*100):0;
+      var hasDanger=vis.filter(function(c){return (c.Floor||c.Location)===l&&escLvl(c)>0&&c.Status!=="Completed"&&c.Status!=="Closed";}).length;
+      var barCol=hasDanger?"linear-gradient(90deg,#ef4444,#f97316)":"linear-gradient(90deg,var(--indigo),#818cf8)";
+      return '<div style="margin-bottom:10px">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">'+
+          '<span style="font-size:11px;font-weight:600;color:var(--g700);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+l+'</span>'+
+          '<span style="font-size:11px;color:'+(hasDanger?"var(--red)":"var(--indigo)")+';font-weight:700">'+cnt+(hasDanger?' ⚠':'')+'</span>'+
+        '</div>'+
+        '<div style="height:8px;background:var(--g100);border-radius:4px;overflow:hidden">'+
+          '<div style="width:'+pct+'%;height:100%;background:'+barCol+';border-radius:4px;transition:width 0.5s ease"></div>'+
+        '</div>'+
+      '</div>';
+    }).join("")+
+  '</div>';
+
+  // ── category breakdown ──
+  var catColors={"Cleaning":"#f59e0b","AC":"#0ea5e9","Electrical":"#f97316","Plumbing":"#6366f1","IT":"#8b5cf6","Other":"#94a3b8"};
+  var catMax=Math.max.apply(null,CATS.map(function(c){return catCnt[c]||0;}).concat([1]));
+  var catH='<div style="background:#fff;border-radius:14px;padding:18px;border:1px solid var(--g100);margin-bottom:14px;box-shadow:var(--sh-xs)">'+
+    '<div style="font-size:13px;font-weight:800;color:var(--g900);margin-bottom:14px;display:flex;align-items:center;gap:7px"><span>🔧</span> By Category</div>'+
+    CATS.map(function(c){
+      var v=catCnt[c]||0, pct=catMax?Math.round(v/catMax*100):0, col=catColors[c]||"#6366f1";
+      return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">'+
+        '<span style="font-size:15px;width:20px;text-align:center">'+(CAT_ICON[c]||"")+'</span>'+
+        '<span style="font-size:11px;font-weight:600;width:70px;color:var(--g700)">'+c+'</span>'+
+        '<div style="flex:1;height:8px;background:var(--g100);border-radius:4px;overflow:hidden">'+
+          '<div style="width:'+pct+'%;height:100%;background:'+col+';border-radius:4px"></div>'+
+        '</div>'+
+        '<span style="font-size:11px;font-weight:700;color:'+col+';width:16px;text-align:right">'+v+'</span>'+
+      '</div>';
+    }).join("")+
+  '</div>';
+
+  // ── priority heat ──
+  var priData=[
+    {l:"Critical",v:priCnt.Critical,c:"var(--red)",bg:"var(--red-bg)"},
+    {l:"High",v:priCnt.High,c:"#f97316",bg:"#fff7ed"},
+    {l:"Medium",v:priCnt.Medium,c:"var(--amber)",bg:"var(--amber-bg)"},
+    {l:"Low",v:priCnt.Low,c:"var(--green)",bg:"var(--green-bg)"}
+  ];
+  var priH='<div style="background:#fff;border-radius:14px;padding:18px;border:1px solid var(--g100);margin-bottom:14px;box-shadow:var(--sh-xs)">'+
+    '<div style="font-size:13px;font-weight:800;color:var(--g900);margin-bottom:14px;display:flex;align-items:center;gap:7px"><span>⚡</span> Priority Breakdown</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+    priData.map(function(p){
+      return '<div style="background:'+p.bg+';border-radius:10px;padding:10px 12px;border:1px solid rgba(0,0,0,0.05)">'+
+        '<div style="font-size:10px;font-weight:700;color:'+p.c+';text-transform:uppercase;letter-spacing:0.3px">'+p.l+'</div>'+
+        '<div style="font-size:22px;font-weight:900;color:'+p.c+';margin-top:2px;line-height:1">'+p.v+'</div>'+
+        '<div style="font-size:10px;color:'+p.c+';opacity:0.75;margin-top:2px">complaints</div>'+
+      '</div>';
+    }).join("")+
+    '</div>'+
+  '</div>';
+
+  // ── escalation tracker ──
+  var escH='<div style="background:#fff;border-radius:14px;padding:18px;border:1px solid var(--g100);margin-bottom:14px;box-shadow:var(--sh-xs)">'+
+    '<div style="font-size:13px;font-weight:800;color:var(--g900);margin-bottom:12px;display:flex;align-items:center;gap:7px"><span>🚦</span> SLA Tracker</div>'+
+    [
+      {dot:"#22c55e",label:"On Track",val:ontrack,bg:"var(--green-bg)",tc:"var(--green-dark)"},
+      {dot:"#f59e0b",label:"Escalation Level 1",val:e1,bg:e1?"var(--amber-bg)":"var(--g50)",tc:"var(--amber)"},
+      {dot:"#ef4444",label:"Escalation Level 2",val:e2,bg:e2?"var(--red-bg)":"var(--g50)",tc:"var(--red)"}
+    ].map(function(e){
+      return '<div style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;background:'+e.bg+';margin-bottom:7px">'+
+        '<div style="width:10px;height:10px;border-radius:50%;background:'+e.dot+';flex-shrink:0"></div>'+
+        '<span style="font-size:12px;flex:1;color:var(--g700)">'+e.label+'</span>'+
+        '<span style="font-size:16px;font-weight:800;color:'+e.tc+'">'+e.val+'</span>'+
+      '</div>';
+    }).join("")+
+    '<button onclick="switchTab(\'complaints\')" style="width:100%;padding:9px;border:none;border-radius:8px;background:var(--brand);color:#fff;font-size:12px;font-weight:700;cursor:pointer;margin-top:4px;font-family:inherit">View All Complaints →</button>'+
+  '</div>';
+
+  // ── team leaderboard ──
+  var teamRows=Object.keys(assigneeStats).sort(function(a,b){return assigneeStats[b].done-assigneeStats[a].done;}).slice(0,6);
+  var teamH='<div style="background:#fff;border-radius:14px;padding:18px;border:1px solid var(--g100);margin-bottom:14px;box-shadow:var(--sh-xs)">'+
+    '<div style="font-size:13px;font-weight:800;color:var(--g900);margin-bottom:12px;display:flex;align-items:center;gap:7px"><span>🏆</span> Team Performance</div>'+
+    (teamRows.length===0?'<div style="font-size:12px;color:var(--g400);text-align:center;padding:14px 0">No assignments yet</div>':
+    teamRows.map(function(n,i){
+      var s=assigneeStats[n];
+      var pct=s.assigned?Math.round(s.done/s.assigned*100):0;
+      var medals=["🥇","🥈","🥉"];
+      return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+
+        '<div style="font-size:14px;width:20px;text-align:center">'+(medals[i]||"👤")+'</div>'+
+        '<div style="flex:1;min-width:0">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">'+
+            '<span style="font-size:12px;font-weight:700;color:var(--g700);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+n+'</span>'+
+            '<span style="font-size:11px;color:var(--green);font-weight:700">'+s.done+'/'+s.assigned+'</span>'+
+          '</div>'+
+          '<div style="height:5px;background:var(--g100);border-radius:3px;overflow:hidden">'+
+            '<div style="width:'+pct+'%;height:100%;background:linear-gradient(90deg,var(--indigo),#818cf8);border-radius:3px"></div>'+
+          '</div>'+
+        '</div>'+
+        '<span style="font-size:10px;color:var(--g400);width:28px;text-align:right">'+pct+'%</span>'+
+      '</div>';
+    }).join(""))+
+  '</div>';
+
+  // ── live activity feed ──
+  var feedItems=vis.slice().sort(function(a,b){ try{return new Date(b["Last Updated"]||b["Submitted At"])-new Date(a["Last Updated"]||a["Submitted At"]);}catch(e){return 0;} }).slice(0,8);
+  var feedH='<div style="background:#fff;border-radius:14px;padding:18px;border:1px solid var(--g100);box-shadow:var(--sh-xs)">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">'+
+      '<div style="font-size:13px;font-weight:800;color:var(--g900);display:flex;align-items:center;gap:7px"><span>⚡</span> Live Activity</div>'+
+      '<button onclick="switchTab(\'complaints\')" style="font-size:11px;color:var(--indigo);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit">See all →</button>'+
+    '</div>'+
+    (feedItems.length===0?'<div style="font-size:12px;color:var(--g400);text-align:center;padding:16px 0">No activity yet</div>':
+    feedItems.map(function(c){
+      var priC=PC[c.Priority]||"#888";
+      return '<div onclick="openDetail(\''+c.ID+'\')" style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--g50);cursor:pointer;border-radius:4px;padding-left:4px;padding-right:4px" onmouseover="this.style.background=\'var(--g50)\'" onmouseout="this.style.background=\'none\'">'+
+        '<div style="width:8px;height:8px;border-radius:50%;background:'+(SC[c.Status]||"#888")+';flex-shrink:0"></div>'+
+        '<div style="flex:1;min-width:0">'+
+          '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">'+
+            '<span style="font-size:11px;font-weight:800;color:var(--indigo)">'+c.ID+'</span>'+
+            '<span style="font-size:10px;background:'+(SC[c.Status]||"#888")+'18;color:'+(SC[c.Status]||"#888")+';padding:1px 7px;border-radius:20px;font-weight:700">'+c.Status+'</span>'+
+            '<span style="font-size:10px;background:'+priC+'18;color:'+priC+';padding:1px 7px;border-radius:20px;font-weight:700">'+c.Priority+'</span>'+
+            slaBadge(c)+
+          '</div>'+
+          '<div style="font-size:11px;color:var(--g700);font-weight:600;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(c.Floor||"—")+' · '+c.Category+(c["Assigned To"]?' · 👷 '+c["Assigned To"]:'')+'</div>'+
+        '</div>'+
+        '<div style="font-size:18px;color:var(--g300)">›</div>'+
+      '</div>';
+    }).join(""))+
+  '</div>';
+
+  // ── compose layout ──
+  return banner +
+    statsH +
+    slaSection +
+    '<div style="display:grid;grid-template-columns:1fr 340px;gap:14px">'+
+      '<div>'+donutSection+floorH+feedH+'</div>'+
+      '<div>'+catH+priH+escH+teamH+'</div>'+
+    '</div>';
+}
+
+// ── COMPLAINTS TAB ────────────────────────────
+function drawComplaints(vis) {
+  var filtered = vis.filter(function(c){
+    if(fStat!=="All"&&c.Status!==fStat) return false;
+    if(fCat!=="All"&&c.Category!==fCat) return false;
+    if(fQ){
+      var hay = (c.Name+" "+c.ID+" "+(c.Floor||"")+" "+c.Category).toLowerCase();
+      if (hay.indexOf(fQ.toLowerCase()) === -1) return false;
+    }
+    return true;
+  });
+  var cnt = {All:vis.length,Open:0,"In Progress":0,Completed:0};
+  vis.forEach(function(c){
+    if(c.Status==="Open") cnt.Open++;
+    else if(c.Status==="In Progress") cnt["In Progress"]++;
+    else if(c.Status==="Completed"||c.Status==="Closed") cnt.Completed++;
+  });
+  var r = ROLES[role];
+  var cats = r.cats || CATS;
+  var catOpts = cats.map(function(c){ return '<option value="'+c+'"'+(fCat===c?" selected":"")+'>'+c+'</option>'; }).join("");
+  var filterColors = {All:"#2563eb",Open:SC.Open,"In Progress":SC["In Progress"],Completed:SC.Completed};
+  var statBtns = ["All","Open","In Progress","Completed"].map(function(s){
+    var col = filterColors[s]||"#2563eb";
+    var isActive = fStat===s;
+    return '<div class="stat" onclick="fStat=\''+s+'\';switchTab(\'complaints\')" style="border-top-color:'+col+';border:2px solid '+(isActive?col+"55":"transparent")+';border-top-width:3px;background:'+(isActive?col+"0a":"#fff")+'">' +
+      '<div class="stat-l" style="color:'+(isActive?col:"var(--g400)")+'">'+s+'</div>' +
+      '<div class="stat-v" style="color:'+col+'">'+(cnt[s]||0)+'</div>' +
+    '</div>';
+  }).join("");
+  var rows = filtered.length === 0
+    ? '<div class="empty"><div style="font-size:36px;margin-bottom:10px">🔍</div><div style="font-weight:700;color:var(--g600);margin-bottom:4px">No complaints found</div><div style="font-size:12px">Try adjusting the filters above</div></div>'
+    : filtered.map(function(c){
+        var sCol = SC[c.Status]||"#888";
+        var pCol = PC[c.Priority]||"#888";
+        return '<div class="lrow" onclick="openDetail(\''+c.ID+'\')" style="border-left:3px solid '+sCol+'">' +
+          '<div style="flex:1;min-width:0">' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;align-items:center">' +
+              '<span style="font-size:11px;font-weight:800;color:var(--indigo);letter-spacing:0.02em">'+c.ID+'</span>' +
+              '<span class="bdg" style="background:'+sCol+'18;color:'+sCol+'">'+c.Status+'</span>' +
+              '<span class="bdg" style="background:'+pCol+'18;color:'+pCol+'">'+c.Priority+'</span>' +
+              '<span class="bdg" style="background:var(--g100);color:var(--g600)">'+(CAT_ICON[c.Category]||"")+" "+c.Category+'</span>' +
+              escBadge(c)+slaBadge(c) +
+            '</div>' +
+            '<div style="font-size:12px;font-weight:600;color:var(--g700);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.Name)+' <span style="color:var(--g400)">·</span> '+(c.Floor||"—")+'</div>' +
+            '<div style="font-size:11px;color:var(--g400);margin-top:2px">'+c["Submitted At"]+(c["Assigned To"]?' · <span style="color:var(--g500)">👷 '+esc(c["Assigned To"])+'</span>':'')+'</div>' +
+            (c["Team Remarks"]?'<div style="font-size:11px;color:var(--g600);margin-top:4px;background:var(--g50);border-radius:5px;padding:3px 8px;display:inline-block">💬 '+esc(c["Team Remarks"])+'</div>':'') +
+          '</div>' +
+          '<div style="color:var(--g300);font-size:18px;margin-left:4px">›</div>' +
+        '</div>';
+      }).join("");
+  return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">' +
+      '<div>' +
+        '<div style="font-size:17px;font-weight:800;color:var(--g900)">Complaints</div>' +
+        '<div style="font-size:12px;color:var(--g400);margin-top:1px">'+vis.length+' total · '+filtered.length+' shown</div>' +
+      '</div>' +
+      '<button onclick="loadComplaints()" style="border:1px solid var(--g200);background:#fff;border-radius:8px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;color:var(--g600);box-shadow:var(--sh-xs);transition:all 0.15s" onmouseover="this.style.background=\'var(--g50)\'" onmouseout="this.style.background=\'#fff\'">↺ Refresh</button>' +
+    '</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">'+statBtns+'</div>' +
+    '<div class="fbar">' +
+      '<input placeholder="🔍 Search by name, ID, floor…" value="'+esc(fQ)+'" oninput="fQ=this.value;switchTab(\'complaints\')">' +
+      '<select onchange="fCat=this.value;switchTab(\'complaints\')"><option value="All">All Categories</option>'+catOpts+'</select>' +
+      '<button onclick="doExport()" style="padding:7px 14px;border:none;border-radius:7px;background:var(--brand);color:#fff;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;white-space:nowrap">↓ Export CSV</button>' +
+    '</div>' +
+    '<div class="lst">'+rows+'</div>';
+}
+
+// ── DETAIL ────────────────────────────────────
+function openDetail(id) {
+  selected = null;
+  for(var i=0;i<complaints.length;i++){ if(complaints[i].ID===id){ selected=complaints[i]; break; } }
+  V = "detail";
+  document.getElementById("root").innerHTML = drawDetail();
+}
+function drawDetail() {
+  var c = selected;
+  if (!c) return '<div class="page"><div class="card"><button onclick="backAdmin()" style="border:none;background:var(--g100);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:12px;font-family:inherit">← Back</button><div class="empty">Not found</div></div></div>';
+
+  var isDone = c.Status === "Completed" || c.Status === "Closed";
+
+  // Status buttons — "Completed" only clickable via completion form when not yet done
+  var stH = STATS.map(function(s){
+    var isActive = c.Status === s;
+    var style = 'background:'+(isActive?(SC[s]||"#888"):"var(--g100)")+';color:'+(isActive?"#fff":"var(--g600)")+';';
+    if (s === "Completed" && !isDone) {
+      return '<button class="stbtn" onclick="scrollToCompletion()" style="'+style+'cursor:pointer" title="Fill completion form below">'+s+' ↓</button>';
+    }
+    return '<button class="stbtn" onclick="updStatus(\''+c.ID+'\',\''+s+'\')" style="'+style+'">'+s+'</button>';
+  }).join("");
+
+  var fields = [["👤 Name",c.Name],["📧 Contact",c.Contact],["📍 Floor",c.Floor||c.Location],["🔧 Category",c.Category],["⚡ Priority",c.Priority],["📌 Status",c.Status],["🕐 Submitted",c["Submitted At"]],["👤 By",c["Submitted By"]],["✅ Responded",c["Responded At"]||"—"],["🏁 Completed",c["Completed At"]||"—"],["🔁 Updated",c["Last Updated"]],["👷 Team",CAT_TEAM[c.Category]]];
+
+  var assignedTo = c["Assigned To"] || "";
+  // Support up to 2 assignees (stored as comma-separated e.g. "Yogesh, Tanaji")
+  var assignedList = assignedTo ? assignedTo.split(",").map(function(n){ return n.trim(); }).filter(Boolean) : [];
+  var memberBtns = TEAM_MEMBERS.length === 0
+    ? '<div style="font-size:12px;color:var(--g400)">No team members. Add them in Settings.</div>'
+    : TEAM_MEMBERS.map(function(m){
+        var isSel = assignedList.indexOf(m) >= 0;
+        var atMax = !isSel && assignedList.length >= 2;
+        var borderCol = isSel ? "var(--indigo)" : (atMax ? "var(--g200)" : "var(--g200)");
+        var bgCol     = isSel ? "var(--indigo-bg)" : "#fff";
+        var txtCol    = isSel ? "var(--indigo)"   : (atMax ? "var(--g300)" : "var(--g700)");
+        return '<button onclick="doAssign(\''+c.ID+'\',\''+m+'\')" ' +
+          'style="padding:8px 14px;border-radius:8px;border:2px solid '+borderCol+';background:'+bgCol+';color:'+txtCol+';font-size:12px;font-weight:600;cursor:'+(atMax?'not-allowed':'pointer')+';font-family:inherit" '+(atMax?'title="Max 2 people per task"':'')+'>'+m+(isSel?" ✓":"")+'</button>';
+      }).join("");
+
+  // ── Completion form (shown when not yet completed) ──
+  var completionSection = '';
+  if (!isDone) {
+    completionSection =
+      '<div id="completionSection" style="margin-top:18px;background:var(--green-bg);border-radius:12px;padding:18px;border:2px solid var(--green-border)">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">' +
+          '<div style="width:32px;height:32px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;border:1px solid var(--green-border)">✅</div>' +
+          '<div>' +
+            '<div style="font-size:14px;font-weight:800;color:var(--green-dark);letter-spacing:-0.1px">Mark as Completed</div>' +
+            '<div style="font-size:11px;color:var(--green-text)">Both fields below are required before this task can be closed.</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="height:1px;background:var(--green-border);margin:14px 0"></div>' +
+
+        // Resolution Notes
+        '<div style="margin-bottom:14px">' +
+          '<label style="font-size:12px;font-weight:700;color:var(--g700);margin-bottom:6px;display:flex;align-items:center;gap:5px">' +
+            '📝 Resolution Summary <span style="color:var(--accent);font-size:11px">★ Required</span>' +
+          '</label>' +
+          '<textarea id="resNotes" rows="3" placeholder="What was done to fix the issue? Be specific (e.g. AC gas recharged, wire replaced, floor cleaned)…" ' +
+            'style="width:100%;padding:9px 11px;border:1.5px solid var(--green-border);border-radius:8px;font-size:13px;resize:vertical;font-family:inherit;outline:none;background:#fff;transition:border-color 0.15s">' +
+          '</textarea>' +
+          '<div class="err" id="resNotesErr"></div>' +
+        '</div>' +
+
+        // After Photo
+        '<div style="margin-bottom:16px">' +
+          '<label style="font-size:12px;font-weight:700;color:var(--g700);margin-bottom:6px;display:flex;align-items:center;gap:5px">' +
+            '📷 After Photo — Proof of Completion <span style="color:var(--accent);font-size:11px">★ Required</span>' +
+          '</label>' +
+          '<div onclick="document.getElementById(\'afterPi\').click()" id="afterPhotoBox" ' +
+            'style="border:2px dashed var(--green-border);border-radius:8px;padding:20px;text-align:center;cursor:pointer;background:#fff;transition:all 0.2s" ' +
+            'onmouseover="this.style.background=\'var(--green-bg)\'" onmouseout="this.style.background=\'#fff\'">' +
+            '<div id="afterPhotoPrev">' +
+              '<div style="font-size:28px;margin-bottom:6px">📸</div>' +
+              '<div style="font-size:12px;color:var(--g400);font-weight:500">Tap to take or upload a completion photo</div>' +
+            '</div>' +
+          '</div>' +
+          '<input type="file" id="afterPi" accept="image/*" capture="environment" style="display:none" onchange="handleAfterPic(this)">' +
+          '<div class="err" id="afterPhotoErr"></div>' +
+        '</div>' +
+
+        // Submit button
+        '<button id="completeBtn" onclick="doCompleteTask(\''+c.ID+'\')" ' +
+          'style="width:100%;padding:13px;border:none;border-radius:9px;background:var(--green);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:0.02em;box-shadow:0 2px 8px rgba(22,163,74,0.3);transition:all 0.15s">' +
+          '✅ Submit &amp; Mark as Completed' +
+        '</button>' +
+      '</div>';
+  }
+
+  // ── Completed proof section (shown when done) ──
+  var proofSection = '';
+  if (isDone) {
+    proofSection =
+      '<div style="margin-top:16px;background:var(--green-bg);border-radius:12px;padding:16px;border:1.5px solid var(--green-border)">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">' +
+          '<div style="width:28px;height:28px;background:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;border:1px solid var(--green-border)">✅</div>' +
+          '<div style="font-size:13px;font-weight:800;color:var(--green-dark)">Completion Details</div>' +
+        '</div>' +
+        '<div style="margin-bottom:12px">' +
+          '<div style="font-size:10px;font-weight:700;color:var(--green-text);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px">📝 Resolution Summary</div>' +
+          '<div style="font-size:13px;color:var(--g800);line-height:1.6;background:#fff;border-radius:8px;padding:10px 12px;border:1px solid var(--green-border)">'+esc(c["Team Remarks"]||"—")+'</div>' +
+        '</div>' +
+        (c["After Photo URL"] ?
+          '<div>' +
+            '<div style="font-size:10px;font-weight:700;color:var(--green-text);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:8px">📷 After Photo (Proof)</div>' +
+            '<img src="'+c["After Photo URL"]+'" style="max-width:100%;border-radius:8px;max-height:240px;object-fit:cover;display:block;border:1.5px solid var(--green-border)">' +
+          '</div>'
+          : '<div style="font-size:12px;color:var(--g400);font-style:italic">No after photo uploaded.</div>'
+        ) +
+      '</div>';
+  }
+
+  var sCol = SC[c.Status]||"#888";
+  var pCol = PC[c.Priority]||"#888";
+  return '<div class="page"><div class="card" style="padding:20px">' +
+    // Back + title
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">' +
+      '<button onclick="backAdmin()" style="border:none;background:var(--g100);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:inherit;font-weight:600;color:var(--g600);transition:all 0.15s" onmouseover="this.style.background=\'var(--g200)\'" onmouseout="this.style.background=\'var(--g100)\'">← Back</button>' +
+      '<div style="height:24px;width:1px;background:var(--g200)"></div>' +
+      '<div style="flex:1">' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<span style="font-size:18px;font-weight:900;color:var(--g900);letter-spacing:-0.3px">'+c.ID+'</span>' +
+          escBadge(c) +
+          '<span class="bdg" style="background:'+sCol+'18;color:'+sCol+'">'+c.Status+'</span>' +
+          '<span class="bdg" style="background:'+pCol+'18;color:'+pCol+'">'+c.Priority+'</span>' +
+        '</div>' +
+        '<div style="font-size:11px;color:var(--g400);margin-top:2px">'+c["Submitted At"]+' · '+esc(c.Name)+'</div>' +
+      '</div>' +
+    '</div>' +
+
+    // Status update bar
+    '<div style="background:var(--g50);border-radius:10px;padding:12px 14px;margin-bottom:16px;border:1px solid var(--g100)">' +
+      '<div style="font-size:10px;color:var(--g400);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Update Status</div>' +
+      '<div class="stbtns" id="stbtns">'+stH+'</div>' +
+      (!isDone ? '<div style="font-size:11px;color:var(--g400);margin-top:6px;display:flex;align-items:center;gap:4px"><span>💡</span><span>"Completed ↓" requires the form below</span></div>' : '') +
+    '</div>' +
+
+    // Fields grid
+    '<div class="detail-grid" style="margin-bottom:16px">'+fields.map(function(f){ return '<div class="df"><div class="df-l">'+f[0]+'</div><div class="df-v">'+esc(String(f[1]||"—"))+'</div></div>'; }).join("")+'</div>' +
+
+    // Assign section
+    '<div style="margin-bottom:16px;background:var(--indigo-bg);border-radius:12px;padding:14px 16px;border:1px solid #c7d2fe">' +
+      '<div style="font-size:12px;font-weight:700;color:#3730a3;margin-bottom:10px;display:flex;align-items:center;gap:6px">👷 <span>Assign to Team</span> <span style="font-weight:400;color:var(--g400);font-size:11px">(max 2 people)</span></div>' +
+      (assignedList.length > 0
+        ? '<div style="margin-bottom:10px;background:#fff;border-radius:9px;padding:10px 12px;border:1px solid #c7d2fe">' +
+            '<div style="font-size:10px;color:var(--g400);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Currently Assigned ('+assignedList.length+'/2)</div>' +
+            assignedList.map(function(person) {
+              return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap">' +
+                '<div style="display:flex;align-items:center;gap:6px">' +
+                  '<div style="width:28px;height:28px;border-radius:50%;background:var(--indigo-bg);color:var(--indigo);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px">'+person[0]+'</div>' +
+                  '<span style="font-size:13px;color:var(--indigo);font-weight:700">'+person+'</span>' +
+                '</div>' +
+                (getPhone(person)
+                  ? '<button onclick="sendWhatsApp(\''+c.ID+'\',\''+person+'\')" style="padding:5px 13px;border:none;border-radius:20px;background:#25D366;color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">📲 Notify</button>'
+                  : '<span style="font-size:11px;color:var(--amber);background:var(--amber-bg);padding:3px 9px;border-radius:20px;font-weight:600">⚠ No number</span>') +
+              '</div>';
+            }).join("") +
+          '</div>'
+        : '<div style="font-size:12px;color:var(--amber);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:5px"><span>⚠</span><span>Not assigned — select team members below</span></div>') +
+      '<div style="font-size:11px;color:var(--g400);margin-bottom:8px">Tap to assign · tap again to remove</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:7px">'+memberBtns+'</div>' +
+    '</div>' +
+
+    // Description
+    '<div style="margin-bottom:16px;background:var(--g50);border-radius:10px;padding:12px 14px;border:1px solid var(--g100)">' +
+      '<div style="font-size:10px;color:var(--g400);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">📝 Description</div>' +
+      '<div style="font-size:13px;line-height:1.7;color:var(--g700)">'+esc(c.Description||"—")+'</div>' +
+    '</div>' +
+
+    // Before photo
+    (c["Photo URL"] ?
+      '<div style="margin-bottom:16px">' +
+        '<div style="font-size:10px;color:var(--g400);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:7px">📷 Before Photo</div>' +
+        '<img src="'+c["Photo URL"]+'" style="max-width:100%;border-radius:10px;max-height:220px;object-fit:cover;border:1px solid var(--g200);box-shadow:var(--sh-xs)">' +
+      '</div>'
+      : '') +
+
+    // Completion form OR proof section
+    completionSection +
+    proofSection +
+
+    // Notify requester (for completed tickets)
+    (isDone ?
+      (function(){
+        var contactNum = (c.Contact||"").replace(/\D/g,"");
+        var canNotify = contactNum.length >= 10;
+        return '<div style="margin-top:14px;background:var(--green-bg);border-radius:10px;padding:13px 16px;border:1px solid var(--green-border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">' +
+          '<div>' +
+            '<div style="font-size:13px;font-weight:700;color:var(--green-dark);display:flex;align-items:center;gap:5px">📲 Notify Requester</div>' +
+            '<div style="font-size:11px;color:var(--green-text);margin-top:2px">'+(canNotify?'Send resolution confirmation to '+c.Name:'Contact ('+esc(c.Contact||"none")+') is not a mobile number')+'</div>' +
+          '</div>' +
+          (canNotify
+            ? '<button onclick="notifyRequester(\''+c.ID+'\')" style="padding:8px 18px;border:none;border-radius:8px;background:#25D366;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">WhatsApp ✓</button>'
+            : '<span style="font-size:11px;color:var(--g400)">N/A</span>') +
+        '</div>';
+      })()
+      : '') +
+
+    // Rating (for completed tickets)
+    (isDone ?
+      '<div style="margin-top:12px;background:var(--g50);border-radius:10px;padding:12px 14px;border:1px solid var(--g100)">' +
+        '<div style="font-size:10px;color:var(--g400);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">⭐ Requester Rating</div>' +
+        (c.Rating
+          ? '<div style="display:flex;align-items:center;gap:8px">'+stars(c.Rating,c.ID,true)+'<span style="font-size:12px;color:var(--g500);font-weight:700">'+c.Rating+'/5</span></div>'
+          : '<div>'+stars(0,c.ID,false)+'<span style="font-size:11px;color:var(--g400);margin-left:8px">Not rated yet</span></div>') +
+      '</div>'
+      : '') +
+    '</div></div>';
+}
+
+function scrollToCompletion() {
+  var el = document.getElementById("completionSection");
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  // highlight border briefly
+  if (el) { el.style.borderColor = "var(--green)"; el.style.boxShadow = "0 0 0 3px var(--green-border)"; }
+}
+
+function handleAfterPic(input) {
+  var file = input.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var MAX=1024, w=img.width, h=img.height;
+      if(w>MAX||h>MAX){ if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
+      var cv = document.createElement("canvas"); cv.width=w; cv.height=h;
+      cv.getContext("2d").drawImage(img,0,0,w,h);
+      completionPhoto = cv.toDataURL("image/jpeg",0.75);
+      var box = document.getElementById("afterPhotoBox");
+      if (box) box.innerHTML = '<img src="'+completionPhoto+'" style="max-width:100%;max-height:130px;border-radius:7px"><div style="font-size:11px;color:#22c55e;margin-top:5px;font-weight:700">✅ Photo ready</div>';
+      var err = document.getElementById("afterPhotoErr");
+      if (err) err.textContent = "";
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function doCompleteTask(id) {
+  var notesEl = document.getElementById("resNotes");
+  var notesErr = document.getElementById("resNotesErr");
+  var photoErr = document.getElementById("afterPhotoErr");
+  var btn = document.getElementById("completeBtn");
+  var notes = notesEl ? notesEl.value.trim() : "";
+
+  var ok = true;
+  if (!notes) { if (notesErr) notesErr.textContent = "Resolution summary is required."; ok = false; }
+  else { if (notesErr) notesErr.textContent = ""; }
+  if (!completionPhoto) { if (photoErr) photoErr.textContent = "After photo is required."; ok = false; }
+  else { if (photoErr) photoErr.textContent = ""; }
+  if (!ok) { scrollToCompletion(); return; }
+
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Saving…'; }
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (r.success) {
+        completionPhoto = ""; // reset
+        var fresh = getStoredComplaints();
+        complaints = fresh;
+        for (var i = 0; i < fresh.length; i++) { if (fresh[i].ID === id) { selected = fresh[i]; break; } }
+        document.getElementById("root").innerHTML = drawDetail();
+        toast("Completed! ✅", id + " marked as resolved", "#16a34a");
+      } else {
+        if (btn) { btn.disabled = false; btn.textContent = "Submit & Mark as Completed"; }
+        alert("Error: " + r.error);
+      }
+    })
+    .withFailureHandler(function(e) {
+      if (btn) { btn.disabled = false; btn.textContent = "Submit & Mark as Completed"; }
+      alert("Failed: " + e.message);
+    })
+    .completeTask(id, notes, completionPhoto);
+}
+function updStatus(id, status) {
+  document.querySelectorAll(".stbtn").forEach(function(b){ b.disabled=true; });
+  google.script.run
+    .withSuccessHandler(function(r){
+      if (r.success) {
+        // Re-sync from localStorage
+        var fresh = getStoredComplaints();
+        for (var i = 0; i < fresh.length; i++) { if (fresh[i].ID === id) { selected = fresh[i]; break; } }
+        complaints = fresh;
+        document.getElementById("root").innerHTML = drawDetail();
+        toast("Updated","Status → "+status, SC[status]||"#6366f1");
+      } else alert("Error: "+r.error);
+    })
+    .withFailureHandler(function(e){ alert(e.message); })
+    .updateStatus(id, status);
+}
+function doAssign(id, name) {
+  // Toggle this person in/out of the assignment list (max 2)
+  var all = getStoredComplaints();
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].ID === id) {
+      var current = all[i]["Assigned To"] || "";
+      var list = current ? current.split(",").map(function(n){ return n.trim(); }).filter(Boolean) : [];
+      var idx = list.indexOf(name);
+      if (idx >= 0) {
+        // Already assigned → remove
+        list.splice(idx, 1);
+        toast("Removed", name+" removed from "+id, "#9ca3af");
+      } else if (list.length >= 2) {
+        toast("Max 2 people", "Remove one assignee before adding another.", "#f59e0b");
+        return;
+      } else {
+        // Add
+        list.push(name);
+        toast("Assigned!", id+" → "+name, "#6366f1");
+      }
+      all[i]["Assigned To"] = list.join(", ");
+      if (list.length > 0 && all[i].Status === "Open") {
+        all[i].Status = "In Progress";
+        all[i]["Responded At"] = all[i]["Responded At"] || nowStr();
+      }
+      all[i]["Last Updated"] = nowStr();
+      saveStoredComplaints(all);
+      complaints = all;
+      for (var j = 0; j < all.length; j++) { if (all[j].ID === id) { selected = all[j]; break; } }
+      break;
+    }
+  }
+  if (V === "detail") {
+    document.getElementById("root").innerHTML = drawDetail();
+  } else {
+    switchTab(dtab);
+  }
+}
+function backAdmin() {
+  V = "admin";
+  document.getElementById("root").innerHTML = drawAdminShell();
+  loadComplaints();
+}
+
+// ── REPORTS TAB ───────────────────────────────
+function drawReports(vis) {
+  var total=vis.length, res=vis.filter(function(c){ return c.Status==="Completed"||c.Status==="Closed"; }).length;
+  var slaOk=vis.filter(function(c){ var s=c.Status; return s==="Completed"||s==="Closed"||minAgo(c["Submitted At"])<60; }).length;
+  var rows = vis.map(function(c, i){
+    return '<tr style="background:'+(i%2===0?"#fff":"var(--g50)")+'">' +
+      '<td style="padding:8px 10px;color:var(--indigo);font-weight:800;white-space:nowrap">'+c.ID+'</td>' +
+      '<td style="padding:8px 10px;font-weight:600;color:var(--g700)">'+esc(c.Name)+'</td>' +
+      '<td style="padding:8px 10px;color:var(--g500);font-size:11px">'+(c.Floor||"—")+'</td>' +
+      '<td style="padding:8px 10px"><span class="bdg" style="background:var(--g100);color:var(--g600)">'+(CAT_ICON[c.Category]||"")+" "+c.Category+'</span></td>' +
+      '<td style="padding:8px 10px"><span class="bdg" style="background:'+(PC[c.Priority]||"#888")+'18;color:'+(PC[c.Priority]||"#888")+'">'+c.Priority+'</span></td>' +
+      '<td style="padding:8px 10px"><span class="bdg" style="background:'+(SC[c.Status]||"#888")+'18;color:'+(SC[c.Status]||"#888")+'">'+c.Status+'</span></td>' +
+      '<td style="padding:8px 10px;color:var(--g400);white-space:nowrap;font-size:11px">'+c["Submitted At"]+'</td>' +
+      '<td style="padding:8px 10px;color:'+(c["Completed At"]?"var(--green)":"var(--g300)")+';font-size:11px">'+(c["Completed At"]||"—")+'</td>' +
+      '<td style="padding:8px 10px">'+(c.Rating?stars(c.Rating,"",true):"<span style=\"color:var(--g300)\">—</span>")+'</td>' +
+    '</tr>';
+  }).join("");
+
+  return '<div style="margin-bottom:20px">' +
+      '<div style="font-size:17px;font-weight:800;color:var(--g900)">Reports & Analytics</div>' +
+      '<div style="font-size:12px;color:var(--g400);margin-top:2px">Full complaint history and performance metrics</div>' +
+    '</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px">' +
+      [["📋","Total Raised",total,"#2563eb"],["✅","Resolution Rate",total?Math.round(res/total*100)+"%":"0%","#16a34a"],["⏱","SLA Compliance",total?Math.round(slaOk/total*100)+"%":"0%","#6366f1"]].map(function(x){
+        return '<div style="background:#fff;border-radius:var(--r-lg);padding:18px 16px;border:1px solid var(--g100);box-shadow:var(--sh-xs);text-align:center">' +
+          '<div style="font-size:24px;margin-bottom:8px">'+x[0]+'</div>' +
+          '<div style="font-size:26px;font-weight:900;color:'+x[3]+';line-height:1">'+x[2]+'</div>' +
+          '<div style="font-size:11px;color:var(--g400);font-weight:600;margin-top:6px;text-transform:uppercase;letter-spacing:0.04em">'+x[1]+'</div>' +
+        '</div>';
+      }).join("") +
+    '</div>' +
+    '<div style="background:#fff;border-radius:var(--r-lg);border:1px solid var(--g100);box-shadow:var(--sh-sm);overflow:hidden">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--g100)">' +
+        '<div>' +
+          '<div style="font-size:14px;font-weight:700;color:var(--g800)">Full History</div>' +
+          '<div style="font-size:11px;color:var(--g400);margin-top:1px">'+vis.length+' complaint'+(vis.length===1?"":"s")+'</div>' +
+        '</div>' +
+        '<button onclick="doExport()" style="padding:7px 16px;border:none;border-radius:8px;background:var(--brand);color:#fff;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;box-shadow:var(--sh-xs)">↓ Export CSV</button>' +
+      '</div>' +
+      '<div style="overflow-x:auto">' +
+        '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
+          '<thead><tr style="background:var(--g50);border-bottom:2px solid var(--g200)">'+"ID,Name,Floor,Category,Priority,Status,Submitted,Resolved,Rating".split(",").map(function(h){ return '<th style="padding:9px 10px;text-align:left;font-weight:700;color:var(--g500);font-size:11px;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap">'+h+'</th>'; }).join("")+'</tr></thead>' +
+          '<tbody>'+(rows||'<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--g400);font-size:13px">No data yet. Submit a complaint to get started.</td></tr>')+'</tbody>' +
+        '</table>' +
+      '</div>' +
+    '</div>';
+}
+
+// ── QR TAB ────────────────────────────────────
+function drawQR() {
+  var url = "https://script.google.com/a/macros/dream11.com/s/AKfycbzKfhzhnn7S5aRVVwadhIPsi9-3ikhprhai2aXzwucdsmCwWI0bEq_yVEOl0eSflZOy/exec";
+  var qrSrc = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(url) + "&color=0f172a&bgcolor=ffffff&margin=14&qzone=2";
+  return '<div style="margin-bottom:20px">' +
+      '<div style="font-size:17px;font-weight:800;color:var(--g900)">QR Code</div>' +
+      '<div style="font-size:12px;color:var(--g400);margin-top:2px">Scan to open the complaint form on any phone</div>' +
+    '</div>' +
+    '<div style="background:var(--green-bg);border:1.5px solid var(--green-border);border-radius:12px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--green-dark);font-weight:600">' +
+      '<span style="font-size:18px">✅</span>' +
+      '<span>Scan with any mobile camera — works on iOS & Android. No app required.</span>' +
+    '</div>' +
+    '<div style="max-width:380px;margin:0 auto">' +
+      '<div style="background:#fff;border-radius:20px;padding:32px 28px;text-align:center;border:1px solid var(--g200);box-shadow:var(--sh)">' +
+        '<div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:20px;padding:6px 14px;background:var(--g50);border-radius:20px;border:1px solid var(--g200)">' +
+          '<div style="width:24px;height:24px;background:var(--brand);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:11px">FH</div>' +
+          '<span style="font-size:12px;font-weight:700;color:var(--g700)">Facility Hub · Dream11</span>' +
+        '</div>' +
+        '<div style="display:inline-block;padding:14px;background:#fff;border-radius:16px;border:2px solid var(--g100);box-shadow:var(--sh-sm)">' +
+          '<img src="'+qrSrc+'" id="qrImg" style="width:240px;height:240px;display:block;border-radius:8px" ' +
+            'onerror="this.parentElement.innerHTML=\'<div style=padding:40px;color:var(--g400);font-size:12px>QR unavailable offline</div>\'">' +
+        '</div>' +
+        '<div style="margin-top:16px;font-size:12px;font-weight:600;color:var(--g500)">Complaint Form QR</div>' +
+        '<div style="margin-top:10px;padding:8px 12px;background:var(--g50);border-radius:8px;font-size:10px;color:var(--g400);word-break:break-all;user-select:all;cursor:text;border:1px solid var(--g100)">'+url+'</div>' +
+        '<div style="display:flex;gap:10px;justify-content:center;margin-top:16px">' +
+          '<a href="'+url+'" target="_blank" style="padding:10px 22px;background:var(--brand);color:#fff;border-radius:9px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:var(--sh-sm)">Open App ↗</a>' +
+          '<button onclick="printQR()" style="padding:10px 22px;border:1.5px solid var(--g200);border-radius:9px;background:#fff;font-size:13px;font-weight:700;cursor:pointer;color:var(--g600);font-family:inherit;transition:all 0.15s" onmouseover="this.style.background=\'var(--g50)\'" onmouseout="this.style.background=\'#fff\'">🖨 Print</button>' +
+        '</div>' +
+        '<div style="margin-top:14px;font-size:11px;color:var(--g400)">Share this QR at all floors · Works with any camera app</div>' +
+      '</div>' +
+    '</div>';
+}
+function printQR() {
+  var img = document.getElementById("qrImg");
+  if (!img) return;
+  var w = window.open("","_blank");
+  w.document.write('<html><body style="text-align:center;padding:40px;font-family:Arial">' +
+    '<h2 style="margin-bottom:6px">Facility Hub</h2>' +
+    '<p style="color:#6b7280;margin-bottom:20px">Scan to report a facility complaint</p>' +
+    '<img src="'+img.src+'" style="width:280px;height:280px">' +
+    '<p style="margin-top:16px;font-size:11px;color:#9ca3af;word-break:break-all">Dream11 · Operations Platform</p>' +
+    '</body></html>');
+  w.document.close();
+  w.focus();
+  setTimeout(function(){ w.print(); }, 500);
+}
+
+// ── SETTINGS TAB ─────────────────────────────
+function drawSettings() {
+  var p = RP[role];
+  var configRows = [
+    ["Role",'<span style="padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:'+p.bg+';color:'+p.col+'">'+p.name+'</span>'],
+    ["Floors",LOCS.length+" configured"],
+    ["Categories",CATS.length+" configured"],
+    ["Response SLA","30 minutes"],
+    ["Resolution SLA","60 minutes"],
+    ["Storage","Browser localStorage"],
+    ["Data persists","Until browser data cleared"]
+  ];
+  var escRows = [["🏢 Facility","30 min","Facility Team"],["🏢 Facility","60 min","Admin Incharge"],["💻 IT","30 min","IT Team"],["💻 IT","60 min","IT Incharge"]];
+
+  var teamH = TEAM_MEMBERS.map(function(m, i){
+    var ph = getPhone(m);
+    var initials = m.split(" ").map(function(w){ return w[0]; }).join("").slice(0,2).toUpperCase();
+    return '<div style="background:var(--g50);border-radius:10px;padding:12px 14px;margin-bottom:8px;border:1px solid var(--g100)">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">' +
+        '<div style="display:flex;align-items:center;gap:10px">' +
+          '<div style="width:34px;height:34px;border-radius:50%;background:var(--indigo-bg);color:var(--indigo);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0">'+initials+'</div>' +
+          '<div>' +
+            '<div style="font-size:13px;font-weight:700;color:var(--g800)">'+m+'</div>' +
+            (ph
+              ? '<div style="display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);color:var(--green);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:2px">📱 '+ph+'</div>'
+              : '<div style="display:inline-flex;align-items:center;gap:4px;background:var(--amber-bg);color:var(--amber);font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;margin-top:2px">No WhatsApp number</div>') +
+          '</div>' +
+        '</div>' +
+        '<button onclick="deleteMember('+i+')" style="border:none;background:#fee2e2;color:#dc2626;border-radius:7px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.15s" onmouseover="this.style.background=\'#fecaca\'" onmouseout="this.style.background=\'#fee2e2\'">Remove</button>' +
+      '</div>' +
+      '<div style="display:flex;gap:7px;align-items:center">' +
+        '<input id="ph_'+i+'" type="tel" placeholder="WhatsApp number (e.g. 9876543210)" value="'+ph+'" ' +
+          'style="flex:1;padding:8px 11px;border:1.5px solid var(--g200);border-radius:8px;font-size:12px;outline:none;font-family:inherit;transition:border-color 0.15s" ' +
+          'onfocus="this.style.borderColor=\'var(--green)\'" onblur="this.style.borderColor=\'var(--g200)\'" onkeydown="if(event.key===\'Enter\')savePhone_ui(\''+m+'\','+i+')">' +
+        '<button onclick="savePhone_ui(\''+m+'\','+i+')" style="padding:8px 15px;border:none;border-radius:8px;background:#25D366;color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit">💾 Save</button>' +
+      '</div>' +
+    '</div>';
+  }).join("") || '<div style="text-align:center;padding:20px 0;color:var(--g400);font-size:12px"><div style="font-size:28px;margin-bottom:8px">👥</div>No team members yet. Add some below.</div>';
+
+  var sectionStyle = 'background:#fff;border-radius:var(--r-lg);padding:18px 16px;border:1px solid var(--g100);margin-bottom:14px;box-shadow:var(--sh-xs)';
+
+  return '<div style="margin-bottom:20px">' +
+      '<div style="font-size:17px;font-weight:800;color:var(--g900)">Settings</div>' +
+      '<div style="font-size:12px;color:var(--g400);margin-top:2px">Manage team, SLA rules, and system configuration</div>' +
+    '</div>' +
+    // Team members
+    '<div style="'+sectionStyle+'">' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">' +
+        '<div style="width:32px;height:32px;background:var(--indigo-bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">👷</div>' +
+        '<div><div style="font-size:14px;font-weight:700;color:var(--g800)">Team Members</div><div style="font-size:11px;color:var(--g400)">'+TEAM_MEMBERS.length+' members</div></div>' +
+      '</div>' +
+      '<div id="teamList">'+teamH+'</div>' +
+      '<div style="display:flex;gap:8px;margin-top:12px">' +
+        '<input id="newMemberInput" placeholder="Enter full name…" style="flex:1;padding:10px 12px;border:1.5px solid var(--g200);border-radius:9px;font-size:13px;outline:none;font-family:inherit;transition:border-color 0.15s" onfocus="this.style.borderColor=\'var(--indigo)\'" onblur="this.style.borderColor=\'var(--g200)\'" onkeydown="if(event.key===\'Enter\')addMember()">' +
+        '<button onclick="addMember()" style="padding:10px 18px;border:none;border-radius:9px;background:var(--indigo);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">+ Add</button>' +
+      '</div>' +
+    '</div>' +
+    // System config
+    '<div style="'+sectionStyle+'">' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">' +
+        '<div style="width:32px;height:32px;background:var(--g50);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">⚙️</div>' +
+        '<div style="font-size:14px;font-weight:700;color:var(--g800)">System Configuration</div>' +
+      '</div>' +
+      configRows.map(function(r){
+        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--g50)">' +
+          '<div style="font-size:13px;font-weight:600;color:var(--g600)">'+r[0]+'</div>' +
+          '<div style="font-size:12px;color:var(--g500)">'+r[1]+'</div>' +
+        '</div>';
+      }).join("") +
+    '</div>' +
+    // Escalation rules
+    '<div style="'+sectionStyle+'">' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">' +
+        '<div style="width:32px;height:32px;background:#fff7ed;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">⏰</div>' +
+        '<div style="font-size:14px;font-weight:700;color:var(--g800)">Escalation Rules</div>' +
+      '</div>' +
+      escRows.map(function(r){
+        return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--g50)">' +
+          '<span style="font-size:12px;flex:1;color:var(--g600)">'+r[0]+'</span>' +
+          '<span style="background:#fff7ed;color:#c2410c;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;flex-shrink:0">'+r[1]+'</span>' +
+          '<span style="font-size:11px;color:var(--g500);min-width:120px;text-align:right">'+r[2]+'</span>' +
+        '</div>';
+      }).join("") +
+    '</div>' +
+    // PINs
+    '<div style="'+sectionStyle+'">' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">' +
+        '<div style="width:32px;height:32px;background:var(--g50);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">🔑</div>' +
+        '<div style="font-size:14px;font-weight:700;color:var(--g800)">Admin PINs</div>' +
+      '</div>' +
+      Object.keys(ROLES).map(function(k){
+        var r=ROLES[k], rp=RP[k];
+        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--g50)">' +
+          '<div style="display:flex;align-items:center;gap:8px">' +
+            '<div style="width:24px;height:24px;border-radius:6px;background:'+rp.bg+';color:'+rp.col+';display:flex;align-items:center;justify-content:center;font-weight:800;font-size:9px">'+rp.ini+'</div>' +
+            '<span style="font-size:13px;font-weight:600;color:var(--g700)">'+rp.name+'</span>' +
+          '</div>' +
+          '<div style="font-size:14px;background:'+rp.bg+';color:'+rp.col+';padding:3px 12px;border-radius:7px;font-family:monospace;font-weight:800;letter-spacing:3px">'+r.pin+'</div>' +
+        '</div>';
+      }).join("") +
+    '</div>' +
+    // Sync to Sheets
+    (GAS_READY ? '<div style="'+sectionStyle+';background:linear-gradient(135deg,#eff6ff,#f0fdf4);border-color:var(--blue-border)">' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">' +
+        '<div style="width:32px;height:32px;background:var(--blue-bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">☁️</div>' +
+        '<div><div style="font-size:14px;font-weight:700;color:var(--blue)">Google Sheets Sync</div>' +
+        '<div style="font-size:11px;color:var(--g400);margin-top:1px">Push all local data to the cloud sheet</div></div>' +
+      '</div>' +
+      '<div id="syncAllStatus" style="font-size:12px;color:var(--g500);margin-bottom:10px">'+complaints.length+' complaint(s) stored locally</div>' +
+      '<button id="syncAllBtn" onclick="syncAllToSheets()" style="width:100%;padding:11px;border:none;border-radius:9px;background:var(--blue);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.15s">☁️ Sync All Complaints to Sheets</button>' +
+    '</div>' : '') +
+    // Logout
+    '<div style="'+sectionStyle+';background:linear-gradient(135deg,#fef2f2,#fff5f5);border-color:#fecaca">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<div>' +
+          '<div style="font-size:13px;font-weight:700;color:#dc2626">Sign Out</div>' +
+          '<div style="font-size:11px;color:var(--g400);margin-top:2px">Return to the main public screen</div>' +
+        '</div>' +
+        '<button onclick="logout()" style="padding:8px 18px;border:none;border-radius:8px;background:#fee2e2;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.15s;border:1px solid #fecaca" onmouseover="this.style.background=\'#fecaca\'" onmouseout="this.style.background=\'#fee2e2\'">🚪 Logout</button>' +
+      '</div>' +
+    '</div>';
+}
+function savePhone_ui(name, idx) {
+  var inp = document.getElementById("ph_"+idx);
+  var num = inp ? inp.value.trim().replace(/\D/g,"") : "";
+  if (num && num.length < 10) { alert("Enter a valid 10-digit mobile number."); return; }
+  setPhone(name, num);
+  toast("Saved!", "📱 WhatsApp number saved for "+name, "#25D366");
+  switchTab("settings");
+}
+function addMember() {
+  var inp = document.getElementById("newMemberInput");
+  var name = inp ? inp.value.trim() : "";
+  if (!name) { alert("Please enter a name"); return; }
+  if (TEAM_MEMBERS.indexOf(name) > -1) { alert(name+" already exists"); return; }
+  TEAM_MEMBERS.push(name);
+  google.script.run
+    .withSuccessHandler(function(r){
+      if (r.success) { toast("Added", name+" added to team", "#22c55e"); switchTab("settings"); }
+      else alert("Error: "+r.error);
+    })
+    .withFailureHandler(function(e){ alert(e.message); })
+    .saveTeamMembers(TEAM_MEMBERS);
+}
+function deleteMember(idx) {
+  var name = TEAM_MEMBERS[idx];
+  if (!confirm("Remove "+name+" from team?")) return;
+  TEAM_MEMBERS.splice(idx, 1);
+  google.script.run
+    .withSuccessHandler(function(r){
+      if (r.success) { toast("Removed", name+" removed", "#e63946"); switchTab("settings"); }
+      else alert("Error: "+r.error);
+    })
+    .withFailureHandler(function(e){ alert(e.message); })
+    .saveTeamMembers(TEAM_MEMBERS);
+}
+
+// ── EXPORT ────────────────────────────────────
+function doExport() {
+  var r = ROLES[role];
+  var vis = r.cats ? complaints.filter(function(c){ return r.cats.indexOf(c.Category)>-1; }) : complaints;
+  var h = ["ID","Name","Contact","Floor","Category","Priority","Status","Description","Team Remarks","Submitted By","Submitted At","Responded At","Completed At","Rating"];
+  var rows = [h].concat(vis.map(function(c){ return h.map(function(k){ return String(c[k]||""); }); }));
+  var csv = rows.map(function(row){ return row.map(function(v){ return '"'+v.replace(/"/g,'""')+'"'; }).join(","); }).join("\n");
+  var a = document.createElement("a"); a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv); a.download="complaints.csv"; a.click();
+}
+
+// ── START ─────────────────────────────────────
+function parseTaskParam(raw) {
+  // Try decoding as base64 JSON (cross-device encoded link)
+  try {
+    var decoded = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(raw)))));
+    if (decoded && decoded.id) {
+      currentTaskId = decoded.id;
+      currentTaskData = {
+        ID: decoded.id,
+        Name: decoded.nm || "",
+        Floor: decoded.fl || "",
+        Location: decoded.fl || "",
+        Category: decoded.ct || "",
+        Priority: decoded.pr || "",
+        Description: decoded.ds || "",
+        "Photo URL": decoded.ph || "",
+        "Submitted At": decoded.at || "",
+        "Assigned To": decoded.as || "",
+        Contact: decoded.co || "",
+        Status: "In Progress"
+      };
+      return true;
+    }
+  } catch(e2) {}
+  // Fallback: treat as plain complaint ID (same-device link)
+  try {
+    currentTaskId = decodeURIComponent(raw).toUpperCase();
+    return true;
+  } catch(e3) {}
+  return false;
+}
+
+try {
+  // Parse both hash (#task=...) and query string (?task=...).
+  // Hash is preferred because GAS redirects preserve hash but may strip query params.
+  var hashStr = (window.location.hash || "").replace(/^#/, "");
+  var searchStr = (window.location.search || "").replace(/^\?/, "");
+  var combined = hashStr + "&" + searchStr;
+
+  combined.replace(/([^=&]+)=([^&]*)/gi, function(m, k, v) {
+    if (k === "loc") { try { fd.location = decodeURIComponent(v); } catch(e) {} }
+
+    if (k === "task" && !currentTaskId) {
+      if (parseTaskParam(v)) {
+        V = "task";
+        var nav = document.getElementById("nav");
+        if (nav) nav.style.display = "none";
+      }
+    }
+
+    // Admin taps the "one-tap update" link sent by worker via WhatsApp
+    if (k === "apply") {
+      try {
+        var cp = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(v)))));
+        if (cp && cp.id && cp.notes) {
+          var aAll = getStoredComplaints();
+          var applied = false;
+          for (var ai = 0; ai < aAll.length; ai++) {
+            if (aAll[ai].ID === cp.id) {
+              aAll[ai].Status          = "Completed";
+              aAll[ai]["Team Remarks"] = cp.notes;
+              aAll[ai]["Completed At"] = cp.at || nowStr();
+              aAll[ai]["Responded At"] = aAll[ai]["Responded At"] || cp.at || nowStr();
+              aAll[ai]["Last Updated"] = nowStr();
+              if (cp.photo) aAll[ai]["After Photo URL"] = cp.photo;
+              applied = true;
+              break;
+            }
+          }
+          if (applied) {
+            saveStoredComplaints(aAll);
+            // Sync to GAS
+            for (var gi = 0; gi < aAll.length; gi++) {
+              if (aAll[gi].ID === cp.id) {
+                gasPost({ action: "upsertComplaint", complaint: aAll[gi] });
+                break;
+              }
+            }
+            // Show admin panel with the updated complaint highlighted
+            V = "admin";
+            setTimeout(function() {
+              toast("✅ Auto-updated!", cp.id + " marked Completed by worker.", "#16a34a");
+            }, 600);
+          }
+        }
+      } catch(e3) {}
+    }
+  });
+} catch(e) {}
+
+// ── Show sync badge if GAS is configured ──────────────────────
+(function() {
+  var badge = document.getElementById("syncBadge");
+  if (badge && GAS_READY) badge.style.display = "flex";
+})();
+
+// ── Auto-push local complaints that haven't reached Sheets ────
+function autoSyncLocalToSheets() {
+  if (!GAS_READY) return;
+  var local = getStoredComplaints();
+  if (!local || !local.length) return;
+  // Push each complaint silently in the background
+  local.forEach(function(c) {
+    fetch(GAS_URL, {
+      method: "POST",
+      mode: "no-cors",
+      body: JSON.stringify({ action: "upsertComplaint", complaint: c })
+    }).catch(function(){});
+  });
+  // Also sync members, phones, counter
+  fetch(GAS_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "saveMembers", members: getStoredMembers(), phones: getStoredPhones() })
+  }).catch(function(){});
+  fetch(GAS_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "setCounter", counter: lsGet(LS_COUNTER, 0) || 0 })
+  }).catch(function(){});
+}
+
+// ── Initial render: fetch from GAS first if configured ────────
+if (GAS_READY) {
+  // Show brief loading state while fetching fresh data
+  var r0 = document.getElementById("root");
+  if (r0) r0.innerHTML =
+    '<div style="min-height:80vh;display:flex;align-items:center;justify-content:center">' +
+      '<div style="text-align:center">' +
+        '<div style="width:44px;height:44px;border:3px solid var(--g200);border-top-color:var(--indigo);border-radius:50%;animation:sp 0.7s linear infinite;margin:0 auto 14px"></div>' +
+        '<div style="font-size:13px;font-weight:600;color:var(--g500)">Connecting to Google Sheets\u2026</div>' +
+        '<div style="font-size:11px;color:var(--g400);margin-top:4px">Loading shared data from cloud</div>' +
+      '</div>' +
+    '</div>';
+  gasRefresh(function() {
+    TEAM_MEMBERS = getStoredMembers();
+    // Auto-push any local complaints that aren't in Sheets yet
+    autoSyncLocalToSheets();
+    draw();
+  });
+} else {
+  draw();
+}
+</script>
+</body>
+</html>
